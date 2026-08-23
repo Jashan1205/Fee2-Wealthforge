@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WealthForge · Learn money by doing</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0', 300: '#6ee7b7',
+              400: '#34d399', 500: '#10b981', 600: '#059669', 700: '#047857',
+              800: '#065f46', 900: '#064e3b', 950: '#022c22',
+            },
+          },
+          keyframes: {
+            'fade-up': { '0%': { opacity: 0, transform: 'translateY(24px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+            'pop-in': { '0%': { opacity: 0, transform: 'scale(0.92)' }, '100%': { opacity: 1, transform: 'scale(1)' } },
+            'aurora': { '0%,100%': { transform: 'translate(0,0) scale(1)' }, '50%': { transform: 'translate(4%,-4%) scale(1.15)' } },
+            'float': { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } },
+          },
+          animation: {
+            'fade-up': 'fade-up .7s cubic-bezier(.16,1,.3,1) both',
+            'pop-in': 'pop-in .35s cubic-bezier(0.34,1.56,0.64,1)',
+            'aurora': 'aurora 14s ease-in-out infinite',
+            'float': 'float 5s ease-in-out infinite',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-feature-settings: "cv11", "ss01"; }
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #47556955; border-radius: 9999px; }
+    .glass { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+
+    /* ---- Video background layer ----
+       A hosted abstract clip plays behind everything. If it fails to load
+       (offline / blocked), the animated "aurora" gradient below stays visible,
+       so the hero always looks alive. */
+    .bg-video {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; z-index: -2; opacity: 0;
+      transition: opacity 1.2s ease;
+      filter: saturate(1.25) contrast(1.08) brightness(1.05);
+    }
+    .bg-video.ready { opacity: .9; }
+
+    /* Animated gradient fallback + ambient glow (always on, sits under the video) */
+    .aurora-wrap { position: fixed; inset: 0; z-index: -3; overflow: hidden; background: #020617; }
+    .aurora-blob { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: .55; }
+    .aurora-1 { width: 46vw; height: 46vw; left: -8vw; top: -10vw; background: #059669; animation: aurora 16s ease-in-out infinite; }
+    .aurora-2 { width: 40vw; height: 40vw; right: -6vw; top: 8vw; background: #10b981; animation: aurora 20s ease-in-out infinite reverse; }
+    .aurora-3 { width: 44vw; height: 44vw; left: 22vw; bottom: -16vw; background: #065f46; animation: aurora 22s ease-in-out infinite; }
+
+    /* Readability veil over the video — light enough to keep the clip visible,
+       dark enough to keep text legible. A brand tint warms it up. */
+    .veil { position: fixed; inset: 0; z-index: -1;
+      background:
+        radial-gradient(120% 90% at 50% 0%, rgba(2,6,23,0), rgba(2,6,23,.45) 75%),
+        linear-gradient(180deg, rgba(2,6,23,.28), rgba(6,78,59,.12) 45%, rgba(2,6,23,.68)); }
+
+    .hero-title { background: linear-gradient(120deg,#ecfdf5 10%,#6ee7b7 45%,#34d399 90%);
+      -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    .stat-grad { background: linear-gradient(135deg,#34d399,#059669);
+      -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    .reveal { opacity: 0; }
+    .reveal.in { animation: fade-up .8s cubic-bezier(.16,1,.3,1) both; }
+
+    /* ---- Animated financial-graph canvas ----
+       Draws live scrolling area-charts + candlesticks in the brand palette.
+       Sits above the video, below the readability veil. Always works offline. */
+    .graph-bg {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: -2; opacity: .35; pointer-events: none;
+    }
+
+    /* ---- Custom cursor (brand-matched) ----
+       A glowing brand-green dot with a smooth trailing ring. Only on fine
+       pointers (mouse) — touch devices keep the native behaviour. */
+    @media (pointer: fine) {
+      body.wf-cursor, body.wf-cursor * { cursor: none !important; }
+    }
+    .cursor-dot, .cursor-ring {
+      position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
+      border-radius: 9999px; will-change: transform; mix-blend-mode: screen;
+      opacity: 0; /* revealed on first mouse move */
+    }
+    .cursor-dot {
+      width: 9px; height: 9px; background: #34d399;
+      box-shadow: 0 0 14px 2px rgba(16,185,129,.7);
+    }
+    .cursor-ring {
+      width: 38px; height: 38px; border: 2px solid rgba(52,211,153,.6);
+      transition: width .18s ease, height .18s ease, border-color .18s ease,
+        background-color .18s ease, opacity .3s ease;
+    }
+    .cursor-ring.hover {
+      width: 60px; height: 60px; border-color: #6ee7b7;
+      background: rgba(16,185,129,.12);
+    }
+    .cursor-ring.click { width: 30px; height: 30px; border-color: #ecfdf5; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased overflow-x-hidden selection:bg-brand-500/40">
+
+  <!-- ===== Background stack ===== -->
+  <div class="aurora-wrap" aria-hidden="true">
+    <div class="aurora-blob aurora-1"></div>
+    <div class="aurora-blob aurora-2"></div>
+    <div class="aurora-blob aurora-3"></div>
+  </div>
+  <video id="bgVideo" class="bg-video" autoplay muted loop playsinline
+         poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">
+    <source src="https://cdn.coverr.co/videos/coverr-financial-charts-on-a-screen-1573/1080p.mp4" type="video/mp4" />
+    <source src="https://cdn.pixabay.com/video/2020/08/12/46613-449787977_large.mp4" type="video/mp4" />
+  </video>
+  <canvas id="graphBg" class="graph-bg" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
+
+  <!-- ===== Navbar ===== -->
+  <header class="fixed top-0 inset-x-0 z-40">
+    <nav class="max-w-7xl mx-auto flex items-center justify-between px-5 sm:px-8 h-18 py-4">
+      <a href="#top" class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white text-xl font-black shadow-lg shadow-brand-500/40">₹</div>
+        <div>
+          <div class="font-black text-xl tracking-tight leading-none">WealthForge</div>
+          <div class="text-[11px] text-brand-300/80 tracking-wide">Literacy Simulator</div>
+        </div>
+      </a>
+      <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-300">
+        <a href="#features" class="hover:text-white transition">Features</a>
+        <a href="#how" class="hover:text-white transition">How it works</a>
+        <a href="#stats" class="hover:text-white transition">Why it works</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button data-auth="login" class="px-4 py-2 rounded-xl font-semibold text-sm text-slate-200 hover:bg-white/10 transition">Log in</button>
+        <button data-auth="signup" class="px-4 py-2.5 rounded-xl font-semibold text-sm bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-lg shadow-brand-500/30 hover:brightness-110 transition">Get started</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===== Hero ===== -->
+  <main id="top" class="relative">
+    <section class="min-h-screen flex flex-col items-center justify-center text-center px-5 pt-28 pb-16">
+      <span class="animate-fade-up inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider bg-white/10 glass border border-white/15 px-4 py-1.5 rounded-full text-brand-200">
+        <span class="w-2 h-2 rounded-full bg-brand-400 animate-pulse"></span> Learn money by doing — zero risk
+      </span>
+
+      <h1 class="hero-title animate-fade-up [animation-delay:.08s] font-black tracking-tight mt-6 text-5xl sm:text-6xl lg:text-7xl leading-[1.05] max-w-4xl">
+        Master your money before it matters.
+      </h1>
+
+      <p class="animate-fade-up [animation-delay:.16s] text-slate-300 text-lg sm:text-xl mt-6 max-w-2xl leading-relaxed">
+        Simulate investing, budgeting, debt and taxes with a virtual portfolio worth lakhs.
+        Watch every decision move one <span class="text-brand-300 font-semibold">Financial Health Score</span> — no jargon, no consequences.
+      </p>
+
+      <div class="animate-fade-up [animation-delay:.24s] flex flex-col sm:flex-row items-center gap-4 mt-10">
+        <button data-auth="signup" class="group flex items-center gap-2 px-7 py-4 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white font-bold text-lg shadow-xl shadow-brand-500/30 hover:brightness-110 transition">
+          <i data-lucide="rocket" class="w-5 h-5"></i> Start free
+          <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition"></i>
+        </button>
+        <button data-auth="login" class="flex items-center gap-2 px-7 py-4 rounded-2xl bg-white/10 glass border border-white/15 text-white font-bold text-lg hover:bg-white/20 transition">
+          <i data-lucide="log-in" class="w-5 h-5"></i> I have an account
+        </button>
+      </div>
+
+      <div class="animate-fade-up [animation-delay:.32s] flex flex-wrap items-center justify-center gap-x-8 gap-y-3 mt-12 text-sm text-slate-400">
+        <span class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-brand-400"></i> No credit card</span>
+        <span class="flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4 text-brand-400"></i> Runs in your browser</span>
+        <span class="flex items-center gap-2"><i data-lucide="globe" class="w-4 h-4 text-brand-400"></i> 6 built-in simulators</span>
+      </div>
+
+      <a href="#features" class="animate-float mt-16 text-slate-400 hover:text-white transition" aria-label="Scroll down">
+        <i data-lucide="chevrons-down" class="w-7 h-7"></i>
+      </a>
+    </section>
+
+    <!-- ===== Stats ===== -->
+    <section id="stats" class="max-w-6xl mx-auto px-5 py-16">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="reveal rounded-3xl p-7 bg-white/5 glass border border-white/10 text-center">
+          <div class="stat-grad text-4xl font-black">₹8L</div>
+          <div class="text-slate-400 text-sm mt-2 font-medium">Virtual capital to play with</div>
+        </div>
+        <div class="reveal rounded-3xl p-7 bg-white/5 glass border border-white/10 text-center">
+          <div class="stat-grad text-4xl font-black">6</div>
+          <div class="text-slate-400 text-sm mt-2 font-medium">Interactive simulators</div>
+        </div>
+        <div class="reveal rounded-3xl p-7 bg-white/5 glass border border-white/10 text-center">
+          <div class="stat-grad text-4xl font-black">100</div>
+          <div class="text-slate-400 text-sm mt-2 font-medium">Point health score to grow</div>
+        </div>
+        <div class="reveal rounded-3xl p-7 bg-white/5 glass border border-white/10 text-center">
+          <div class="stat-grad text-4xl font-black">₹0</div>
+          <div class="text-slate-400 text-sm mt-2 font-medium">Real money at risk</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Features ===== -->
+    <section id="features" class="max-w-6xl mx-auto px-5 py-16">
+      <div class="text-center max-w-2xl mx-auto reveal">
+        <h2 class="text-3xl sm:text-4xl font-black tracking-tight">Six ways to get money-smart</h2>
+        <p class="text-slate-400 mt-4 text-lg">Each simulator is hands-on. Change an input, see the outcome instantly — and see how it feeds your overall score.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-12" id="featureGrid"></div>
+    </section>
+
+    <!-- ===== How it works ===== -->
+    <section id="how" class="max-w-5xl mx-auto px-5 py-16">
+      <div class="text-center reveal">
+        <h2 class="text-3xl sm:text-4xl font-black tracking-tight">Up and running in 60 seconds</h2>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6 mt-12">
+        <div class="reveal rounded-3xl p-7 bg-white/5 glass border border-white/10">
+          <div class="w-12 h-12 rounded-2xl bg-brand-500/20 border border-brand-400/30 flex items-center justify-center text-brand-300 font-black text-lg">1</div>
+          <h3 class="font-bold text-lg mt-5">Create your account</h3>
+          <p class="text-slate-400 text-sm mt-2 leading-relaxed">Sign up in seconds. Your progress saves right in your browser.</p>
+        </div>
+        <div class="reveal rounded-3xl p-7 bg-white/5 glass border border-white/10">
+          <div class="w-12 h-12 rounded-2xl bg-brand-500/20 border border-brand-400/30 flex items-center justify-center text-brand-300 font-black text-lg">2</div>
+          <h3 class="font-bold text-lg mt-5">Simulate real decisions</h3>
+          <p class="text-slate-400 text-sm mt-2 leading-relaxed">Allocate capital, plan a budget, crush debt, model taxes — with instant feedback.</p>
+        </div>
+        <div class="reveal rounded-3xl p-7 bg-white/5 glass border border-white/10">
+          <div class="w-12 h-12 rounded-2xl bg-brand-500/20 border border-brand-400/30 flex items-center justify-center text-brand-300 font-black text-lg">3</div>
+          <h3 class="font-bold text-lg mt-5">Watch your score climb</h3>
+          <p class="text-slate-400 text-sm mt-2 leading-relaxed">Every choice moves your Financial Health Score so you learn what actually matters.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CTA ===== -->
+    <section class="max-w-5xl mx-auto px-5 py-16">
+      <div class="reveal relative overflow-hidden rounded-[2rem] p-10 sm:p-14 text-center bg-gradient-to-br from-brand-600 via-brand-700 to-slate-900 border border-brand-500/30 shadow-2xl shadow-brand-500/20">
+        <div class="absolute -right-10 -top-10 w-56 h-56 rounded-full bg-white/10"></div>
+        <div class="absolute -left-16 bottom-0 w-64 h-64 rounded-full bg-white/5"></div>
+        <div class="relative">
+          <h2 class="text-3xl sm:text-4xl font-black tracking-tight">Your starting capital is on us.</h2>
+          <p class="text-brand-100 mt-4 text-lg max-w-xl mx-auto">Start building real financial intuition today — completely free, completely risk-free.</p>
+          <button data-auth="signup" class="mt-8 inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-white text-brand-700 font-bold text-lg hover:bg-brand-50 transition shadow-xl">
+            <i data-lucide="rocket" class="w-5 h-5"></i> Get started free
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="border-t border-white/10 mt-8">
+      <div class="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white text-xs font-black">₹</div>
+          <span class="font-semibold text-slate-300">WealthForge</span>
+          <span>· Educational simulator</span>
+        </div>
+        <span>Built for learning by <span class="text-brand-300 font-semibold">Team Code Crushers</span> · Jashanpreet Singh &amp; Raghav Jindal</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ===== Auth modal ===== -->
+  <div id="authModal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/70 glass">
+    <div class="relative bg-slate-900/95 glass rounded-3xl max-w-md w-full p-8 shadow-2xl border border-white/10 animate-pop-in">
+      <button id="authCloseBtn" title="Close" aria-label="Close" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center gap-3 mb-1">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white text-xl font-black shadow-lg shadow-brand-500/40">₹</div>
+        <div>
+          <div class="font-black text-lg leading-none" id="authTitle">Welcome back</div>
+          <div class="text-xs text-slate-400 mt-1" id="authSubtitle">Log in to continue your progress</div>
+        </div>
+      </div>
+
+      <form id="authForm" class="mt-6 space-y-4" novalidate>
+        <div id="nameField" class="hidden">
+          <label class="block text-sm font-semibold text-slate-300 mb-1.5">Name</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"></i>
+            <input id="authName" type="text" autocomplete="name" placeholder="Jane Investor"
+              class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-100 placeholder-slate-500 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-1.5">Email</label>
+          <div class="relative">
+            <i data-lucide="mail" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"></i>
+            <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"
+              class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-100 placeholder-slate-500 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 transition" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-1.5">Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"></i>
+            <input id="authPassword" type="password" autocomplete="current-password" placeholder="••••••••"
+              class="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-100 placeholder-slate-500 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 transition" />
+            <button type="button" id="togglePw" title="Show password" aria-label="Show password"
+              class="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-300 transition">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <p id="authError" class="hidden text-sm text-red-400 flex items-center gap-1.5"></p>
+
+        <button type="submit" id="authSubmit"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white font-bold shadow-lg shadow-brand-500/30 hover:brightness-110 transition flex items-center justify-center gap-2">
+          <span id="authSubmitLabel">Log in</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+      <div class="mt-5 text-center text-sm text-slate-400">
+        <span id="authSwitchText">New to WealthForge?</span>
+        <button id="authSwitch" class="font-semibold text-brand-400 hover:text-brand-300 transition ml-1">Create an account</button>
+      </div>
+
+      <div class="mt-5 pt-5 border-t border-white/10 text-center">
+        <button id="authGuest" class="text-xs text-slate-500 hover:text-slate-300 transition">Skip — explore as guest</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const $ = (id) => document.getElementById(id);
+    lucide.createIcons();
+
+    /* ---------- Video background ---------- */
+    const vid = $('bgVideo');
+    if (vid) {
+      const markReady = () => vid.classList.add('ready');
+      vid.addEventListener('loadeddata', markReady);
+      if (vid.readyState >= 2) markReady();
+      // If every source fails, the aurora fallback stays visible — nothing to do.
+      vid.addEventListener('error', () => vid.classList.remove('ready'), true);
+    }
+
+    /* ---------- Already logged in? Offer to continue ---------- */
+    const KEY = 'finsim_auth';
+    const readUser = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+    const existing = readUser();
+    if (existing && existing.email) {
+      $('authSwitchText').textContent = `Signed in as ${existing.name || existing.email}.`;
+    }
+
+    /* ---------- Feature cards ---------- */
+    const features = [
+      { icon: 'trending-up',  title: 'Investment Simulator', desc: 'Allocate your virtual capital across assets and ride the market month by month with live news events.' },
+      { icon: 'sprout',       title: 'Growth Lab',           desc: 'See how compounding turns small, steady contributions into serious long-term wealth.' },
+      { icon: 'credit-card',  title: 'Debt Payoff',          desc: 'Watch interest stretch a loan — and how a little extra each month crushes it faster.' },
+      { icon: 'wallet',       title: 'Budget Planner',       desc: 'Map your cash flow and measure it against the classic 50/30/20 rule.' },
+      { icon: 'receipt',      title: 'Tax Calculator',       desc: 'See exactly how each dollar is taxed and how deductions change the outcome.' },
+      { icon: 'heart-pulse',  title: 'Health Score',         desc: 'One 0–100 score reacts to every decision, so you learn what truly moves the needle.' },
+    ];
+    const grid = $('featureGrid');
+    grid.innerHTML = features.map(f => `
+      <div class="reveal group rounded-3xl p-7 bg-white/5 glass border border-white/10 hover:border-brand-400/40 hover:bg-white/[.07] transition">
+        <div class="w-12 h-12 rounded-2xl bg-brand-500/15 border border-brand-400/25 flex items-center justify-center text-brand-300 group-hover:scale-110 transition">
+          <i data-lucide="${f.icon}" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-bold text-lg mt-5">${f.title}</h3>
+        <p class="text-slate-400 text-sm mt-2 leading-relaxed">${f.desc}</p>
+      </div>`).join('');
+    lucide.createIcons();
+
+    /* ---------- Scroll reveal ---------- */
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          e.target.style.animationDelay = `${(i % 3) * 80}ms`;
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: .12 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    /* ---------- Auth modal ---------- */
+    const modal = $('authModal');
+    const form = $('authForm');
+    const errEl = $('authError');
+    let mode = 'login'; // 'login' | 'signup'
+
+    const setMode = (m) => {
+      mode = m;
+      const signup = m === 'signup';
+      $('authTitle').textContent = signup ? 'Create your account' : 'Welcome back';
+      $('authSubtitle').textContent = signup ? 'Start with virtual capital in ₹' : 'Log in to continue your progress';
+      $('authSubmitLabel').textContent = signup ? 'Create account' : 'Log in';
+      $('nameField').classList.toggle('hidden', !signup);
+      $('authSwitchText').textContent = signup ? 'Already have an account?' : 'New to WealthForge?';
+      $('authSwitch').textContent = signup ? 'Log in' : 'Create an account';
+      $('authPassword').setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
+      hideError();
+    };
+
+    const openModal = (m) => {
+      setMode(m);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => (mode === 'signup' ? $('authName') : $('authEmail')).focus(), 60);
+    };
+    const closeModal = () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    };
+    const hideError = () => { errEl.classList.add('hidden'); errEl.textContent = ''; };
+    const showError = (msg) => {
+      errEl.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4"></i> ${msg}`;
+      errEl.classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    document.querySelectorAll('[data-auth]').forEach(btn =>
+      btn.addEventListener('click', () => openModal(btn.getAttribute('data-auth'))));
+    $('authCloseBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
+
+    $('authSwitch').addEventListener('click', () => setMode(mode === 'login' ? 'signup' : 'login'));
+
+    // Show/hide password
+    $('togglePw').addEventListener('click', () => {
+      const pw = $('authPassword');
+      const show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      $('togglePw').innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+      lucide.createIcons();
+    });
+
+    const enterApp = () => { window.location.href = 'index.html'; };
+
+    // Guest: no account, but flag a session so the app knows someone's in.
+    $('authGuest').addEventListener('click', () => {
+      localStorage.setItem(KEY, JSON.stringify({ name: 'Guest', email: '', guest: true }));
+      enterApp();
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideError();
+      const name = $('authName').value.trim();
+      const email = $('authEmail').value.trim();
+      const pw = $('authPassword').value;
+
+      if (mode === 'signup' && !name) return showError('Please enter your name.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError('Please enter a valid email.');
+      if (pw.length < 6) return showError('Password must be at least 6 characters.');
+
+      // Demo-only client-side "accounts" store. Not secure — for learning only.
+      let users = {};
+      try { users = JSON.parse(localStorage.getItem('finsim_users') || '{}'); } catch {}
+
+      if (mode === 'signup') {
+        if (users[email]) return showError('That email is already registered. Try logging in.');
+        users[email] = { name, pw };
+        localStorage.setItem('finsim_users', JSON.stringify(users));
+      } else {
+        const rec = users[email];
+        if (!rec) return showError('No account found for that email. Sign up first.');
+        if (rec.pw !== pw) return showError('Incorrect password. Try again.');
+      }
+
+      const displayName = mode === 'signup' ? name : (users[email]?.name || email);
+      localStorage.setItem(KEY, JSON.stringify({ name: displayName, email }));
+      enterApp();
+    });
+  });
+  </script>
+
+  <!-- ===== Custom cursor elements ===== -->
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+  <!-- ===== Animated financial-graph background ===== -->
+  <script>
+  (function () {
+    var c = document.getElementById('graphBg');
+    if (!c) return;
+    var ctx = c.getContext('2d');
+    var W, H, dpr;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = c.width = Math.floor(innerWidth * dpr);
+      H = c.height = Math.floor(innerHeight * dpr);
+    }
+    resize();
+    addEventListener('resize', resize);
+
+    // --- Scrolling area-chart line series (brand greens) ---
+    var N = 90;
+    function seed() {
+      var p = [], v = 0.5;
+      for (var i = 0; i < N; i++) { v += (Math.random() - 0.5) * 0.06; v = Math.max(0.14, Math.min(0.86, v)); p.push(v); }
+      return p;
+    }
+    var lines = [
+      { color: '52,211,153', a: 0.85, pts: seed() },
+      { color: '16,185,129', a: 0.55, pts: seed() }
+    ];
+
+    // --- Scrolling candlesticks (green up / rose down) ---
+    var M = 28, cv = 0.5;
+    function mkCandle() {
+      var o = cv;
+      cv += (Math.random() - 0.5) * 0.14; cv = Math.max(0.2, Math.min(0.8, cv));
+      var close = cv;
+      return { o: o, close: close, hi: Math.max(o, close) + Math.random() * 0.07, lo: Math.min(o, close) - Math.random() * 0.07 };
+    }
+    var candles = [];
+    for (var i = 0; i < M; i++) candles.push(mkCandle());
+
+    var acc = 0, last = 0, STEP = 380; // ms per scroll tick
+
+    function draw(prog) {
+      ctx.clearRect(0, 0, W, H);
+
+      // faint grid
+      ctx.strokeStyle = 'rgba(148,163,184,0.06)';
+      ctx.lineWidth = 1 * dpr;
+      for (var r = 0; r <= 8; r++) { var y = H * r / 8; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+      for (var cix = 0; cix <= 12; cix++) { var x = W * cix / 12; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+
+      // candlesticks in lower band
+      var dxC = W / (M - 3), cw = dxC * 0.5;
+      var yBot = H * 0.92, yTop = H * 0.5;
+      var mapC = function (v) { return yBot - v * (yBot - yTop); };
+      ctx.globalAlpha = 0.45;
+      candles.forEach(function (cd, k) {
+        var cx = (k - 1) * dxC - dxC * prog;
+        var up = cd.close >= cd.o;
+        var col = up ? '16,185,129' : '244,63,94';
+        ctx.strokeStyle = 'rgba(' + col + ',0.8)';
+        ctx.fillStyle = 'rgba(' + col + ',0.6)';
+        ctx.lineWidth = 1.2 * dpr;
+        ctx.beginPath(); ctx.moveTo(cx, mapC(cd.hi)); ctx.lineTo(cx, mapC(cd.lo)); ctx.stroke();
+        var yo = mapC(cd.o), yc = mapC(cd.close);
+        ctx.fillRect(cx - cw / 2, Math.min(yo, yc), cw, Math.max(2 * dpr, Math.abs(yc - yo)));
+      });
+      ctx.globalAlpha = 1;
+
+      // area-chart lines in upper region
+      var dxL = W / (N - 3);
+      var base = H * 0.64;
+      var mapL = function (v) { return base - v * (H * 0.52); };
+      lines.forEach(function (l) {
+        var grad = ctx.createLinearGradient(0, 0, 0, base);
+        grad.addColorStop(0, 'rgba(' + l.color + ',' + (0.18 * l.a) + ')');
+        grad.addColorStop(1, 'rgba(' + l.color + ',0)');
+        ctx.beginPath();
+        l.pts.forEach(function (v, k) {
+          var px = (k - 1) * dxL - dxL * prog, py = mapL(v);
+          k ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        });
+        ctx.lineTo(W + dxL, base); ctx.lineTo(-dxL, base); ctx.closePath();
+        ctx.fillStyle = grad; ctx.fill();
+
+        ctx.beginPath();
+        l.pts.forEach(function (v, k) {
+          var px = (k - 1) * dxL - dxL * prog, py = mapL(v);
+          k ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        });
+        ctx.strokeStyle = 'rgba(' + l.color + ',' + l.a + ')';
+        ctx.lineWidth = 2 * dpr;
+        ctx.shadowColor = 'rgba(' + l.color + ',0.5)';
+        ctx.shadowBlur = 8 * dpr;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      });
+    }
+
+    function frame(t) {
+      var dt = last ? Math.min(60, t - last) : 16; last = t; acc += dt;
+      if (acc >= STEP) {
+        acc -= STEP;
+        lines.forEach(function (l) {
+          l.pts.shift();
+          var v = l.pts[l.pts.length - 1] + (Math.random() - 0.5) * 0.06;
+          l.pts.push(Math.max(0.14, Math.min(0.86, v)));
+        });
+        candles.shift(); candles.push(mkCandle());
+      }
+      draw(acc / STEP);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+  </script>
+
+  <!-- ===== Custom cursor ===== -->
+  <script>
+  (function () {
+    if (!window.matchMedia || !matchMedia('(pointer: fine)').matches) return;
+    var dot = document.getElementById('cursorDot');
+    var ring = document.getElementById('cursorRing');
+    if (!dot || !ring) return;
+    document.body.classList.add('wf-cursor');
+
+    var mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, shown = false;
+
+    addEventListener('mousemove', function (e) {
+      mx = e.clientX; my = e.clientY;
+      if (!shown) { shown = true; dot.style.opacity = ring.style.opacity = 1; }
+      dot.style.transform = 'translate(' + mx + 'px,' + my + 'px) translate(-50%,-50%)';
+    }, { passive: true });
+
+    (function loop() {
+      rx += (mx - rx) * 0.2; ry += (my - ry) * 0.2;
+      ring.style.transform = 'translate(' + rx + 'px,' + ry + 'px) translate(-50%,-50%)';
+      requestAnimationFrame(loop);
+    })();
+
+    var HOVER = 'a,button,input,textarea,select,label,[role="button"],[data-auth]';
+    document.addEventListener('mouseover', function (e) {
+      if (e.target.closest && e.target.closest(HOVER)) ring.classList.add('hover');
+    });
+    document.addEventListener('mouseout', function (e) {
+      if (e.target.closest && e.target.closest(HOVER)) ring.classList.remove('hover');
+    });
+    addEventListener('mousedown', function () { ring.classList.add('click'); });
+    addEventListener('mouseup', function () { ring.classList.remove('click'); });
+    document.addEventListener('mouseleave', function () { dot.style.opacity = ring.style.opacity = 0; });
+    document.addEventListener('mouseenter', function () { if (shown) dot.style.opacity = ring.style.opacity = 1; });
+  })();
+  </script>
+</body>
+</html>

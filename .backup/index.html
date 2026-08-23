@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WealthForge · Financial Literacy Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="script.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Auth guard: bounce to the landing page if there's no session yet. -->
+  <script>
+    (function () {
+      try {
+        var u = JSON.parse(localStorage.getItem('finsim_auth'));
+        if (!u || (!u.email && !u.guest)) location.replace('landing.html');
+      } catch (e) { location.replace('landing.html'); }
+    })();
+  </script>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-200 font-sans transition-colors duration-300 antialiased">
+
+  <!-- ===== Mobile top bar ===== -->
+  <header class="lg:hidden sticky top-0 z-40 flex items-center justify-between px-4 h-16 bg-white/80 dark:bg-slate-900/80 glass border-b border-slate-200 dark:border-slate-800">
+    <div class="flex items-center gap-2">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-extrabold">₹</div>
+      <span class="font-extrabold text-lg tracking-tight">WealthForge</span>
+    </div>
+    <button id="burger" title="Open menu" aria-label="Open menu" class="p-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800">
+      <i data-lucide="menu" class="w-6 h-6"></i>
+    </button>
+  </header>
+
+  <div class="flex min-h-screen">
+
+    <!-- ===== Sidebar ===== -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 z-50 lg:z-10 h-screen w-72 shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-300 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col">
+      <div class="hidden lg:flex items-center gap-3 px-6 h-20 border-b border-slate-200 dark:border-slate-800">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white text-xl font-extrabold shadow-lg shadow-brand-500/30">₹</div>
+        <div>
+          <div class="font-extrabold text-xl tracking-tight leading-none">WealthForge</div>
+          <div class="text-xs text-slate-400 mt-1">Literacy Simulator</div>
+        </div>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto px-4 py-6 space-y-1.5" id="nav">
+        <button data-view="dashboard" class="nav-link active w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+        </button>
+
+        <div class="px-4 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-600">Simulate</div>
+        <button data-view="invest" class="nav-link w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="trending-up" class="w-5 h-5"></i> Investment Sim
+        </button>
+        <button data-view="grow" class="nav-link w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="sprout" class="w-5 h-5"></i> Growth Lab
+        </button>
+        <button data-view="debt" class="nav-link w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="credit-card" class="w-5 h-5"></i> Debt Payoff
+        </button>
+
+        <div class="px-4 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-600">Plan</div>
+        <button data-view="budget" class="nav-link w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="wallet" class="w-5 h-5"></i> Budget Planner
+        </button>
+        <button data-view="tax" class="nav-link w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="receipt" class="w-5 h-5"></i> Tax Calculator
+        </button>
+      </nav>
+
+      <div class="px-4 py-5 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+          <div id="userAvatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white font-extrabold shrink-0">U</div>
+          <div class="min-w-0 flex-1">
+            <div id="userName" class="text-sm font-semibold truncate">User</div>
+            <div id="userEmail" class="text-xs text-slate-400 truncate">Signed in</div>
+          </div>
+          <button id="logoutBtn" title="Log out" aria-label="Log out" class="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition shrink-0">
+            <i data-lucide="log-out" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">
+          <i data-lucide="globe" class="w-5 h-5 text-brand-500 shrink-0"></i>
+          <span class="text-slate-500 dark:text-slate-400 shrink-0">Currency</span>
+          <select id="currencySelect" title="Display currency" class="ml-auto min-w-0 flex-1 bg-transparent text-right font-semibold outline-none cursor-pointer text-slate-800 dark:text-slate-100"></select>
+        </label>
+        <button id="themeToggle" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-sm font-semibold">
+          <span class="flex items-center gap-2"><i data-lucide="moon" class="w-5 h-5" id="themeIcon"></i> <span id="themeLabel">Dark Mode</span></span>
+          <span class="w-10 h-5 rounded-full bg-slate-300 dark:bg-brand-600 relative transition"><span id="themeKnob" class="absolute top-0.5 left-0.5 dark:left-[22px] w-4 h-4 rounded-full bg-white shadow transition-all"></span></span>
+        </button>
+        <button id="resetBtn" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-red-300 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition text-sm font-semibold">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Progress
+        </button>
+      </div>
+    </aside>
+
+    <!-- overlay -->
+    <div id="overlay" class="fixed inset-0 z-40 bg-black/50 hidden lg:hidden"></div>
+
+    <!-- ===== Main content ===== -->
+    <main class="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-6 lg:py-10 max-w-[1600px] mx-auto w-full">
+
+      <!-- ========================= DASHBOARD ========================= -->
+      <section id="view-dashboard" class="view active animate-fade-in">
+        <!-- Intro hook banner -->
+        <div id="introBanner" class="relative overflow-hidden rounded-3xl p-6 sm:p-8 mb-8 bg-gradient-to-br from-brand-600 via-brand-700 to-slate-900 text-white shadow-xl shadow-brand-500/20">
+          <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/10"></div>
+          <div class="absolute -right-24 top-16 w-56 h-56 rounded-full bg-white/5"></div>
+          <button id="introClose" title="Dismiss" aria-label="Dismiss" class="absolute top-4 right-4 p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+          <div class="relative max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full"><i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i> Learn money by doing</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-3 leading-tight">Simulate investing, budgeting &amp; taxes — and watch one score react.</h2>
+            <p class="text-brand-100 mt-2 text-sm sm:text-base">No jargon, no risk. Allocate your virtual capital, plan a budget, and see how every decision moves your Financial Health Score.</p>
+            <div class="flex flex-wrap gap-3 mt-5">
+              <button id="introTour" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-brand-700 font-semibold hover:bg-brand-50 transition shadow-lg"><i data-lucide="play-circle" class="w-4 h-4"></i> Take the 60-sec tour</button>
+              <button data-view="invest" class="nav-jump flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 font-semibold transition"><i data-lucide="trending-up" class="w-4 h-4"></i> Jump into investing</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <h1 class="text-3xl lg:text-4xl font-extrabold tracking-tight">Financial Dashboard</h1>
+            <p class="text-slate-500 dark:text-slate-400 mt-1">Your complete financial picture at a glance.</p>
+          </div>
+          <div class="text-sm text-slate-400 flex items-center gap-2"><i data-lucide="calendar" class="w-4 h-4"></i> <span id="todayDate"></span></div>
+        </div>
+
+        <!-- Health Score hero -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-6">
+          <div class="xl:col-span-1 rounded-3xl p-6 bg-gradient-to-br from-brand-600 to-brand-800 text-white shadow-xl shadow-brand-500/20 relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/10"></div>
+            <div class="flex items-center gap-2 text-brand-100 font-semibold"><i data-lucide="heart-pulse" class="w-5 h-5"></i> Financial Health Score</div>
+            <div class="flex items-center gap-6 mt-4">
+              <div class="relative w-32 h-32">
+                <canvas id="healthGauge"></canvas>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="healthScoreNum" class="text-4xl font-extrabold">0</span>
+                  <span class="text-xs text-brand-100">/ 100</span>
+                </div>
+              </div>
+              <div>
+                <div id="healthGrade" class="text-2xl font-extrabold">—</div>
+                <div id="healthTip" class="text-sm text-brand-100 mt-1 max-w-[180px]">Start budgeting & investing to build your score.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="xl:col-span-2 grid grid-cols-2 gap-4">
+            <div class="metric-card rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 flex items-center justify-center mb-3"><i data-lucide="briefcase" class="w-5 h-5 text-emerald-600 dark:text-emerald-400"></i></div>
+              <div class="text-xs text-slate-400 font-medium">Portfolio Value</div>
+              <div id="dashPortfolio" class="text-2xl font-extrabold mt-1">$10,000</div>
+              <div id="dashPortfolioDelta" class="text-xs font-semibold mt-1 text-slate-400">Not started</div>
+            </div>
+            <div class="metric-card rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-brand-100 dark:bg-brand-950 flex items-center justify-center mb-3"><i data-lucide="piggy-bank" class="w-5 h-5 text-brand-600 dark:text-brand-400"></i></div>
+              <div class="text-xs text-slate-400 font-medium">Savings Rate</div>
+              <div id="dashSavingsRate" class="text-2xl font-extrabold mt-1">0%</div>
+              <div class="text-xs font-semibold mt-1 text-slate-400">Target: 20%+</div>
+            </div>
+            <div class="metric-card rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-950 flex items-center justify-center mb-3"><i data-lucide="shield-check" class="w-5 h-5 text-teal-600 dark:text-teal-400"></i></div>
+              <div class="text-xs text-slate-400 font-medium">Emergency Fund</div>
+              <div id="dashEmergency" class="text-2xl font-extrabold mt-1">0.0 mo</div>
+              <div id="dashEmergencyNote" class="text-xs font-semibold mt-1 text-slate-400">Target: 3–6 months</div>
+            </div>
+            <div class="metric-card rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950 flex items-center justify-center mb-3"><i data-lucide="landmark" class="w-5 h-5 text-amber-600 dark:text-amber-400"></i></div>
+              <div class="text-xs text-slate-400 font-medium">Effective Tax</div>
+              <div id="dashTaxRate" class="text-2xl font-extrabold mt-1">0%</div>
+              <div class="text-xs font-semibold mt-1 text-slate-400">On your income</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-lg">Net Worth Journey</h3>
+              <span class="text-xs px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Portfolio over time</span>
+            </div>
+            <div class="h-64"><canvas id="dashLineChart"></canvas></div>
+          </div>
+          <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-bold text-lg mb-4">Score Breakdown</h3>
+            <div id="scoreBreakdown" class="space-y-4"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= INVESTMENT ========================= -->
+      <section id="view-invest" class="view animate-fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <h1 class="text-3xl lg:text-4xl font-extrabold tracking-tight">Investment Simulator</h1>
+            <p class="text-slate-500 dark:text-slate-400 mt-1">Allocate your virtual capital and ride the market month by month.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="simNext" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white font-semibold shadow-lg shadow-brand-500/30 hover:brightness-110 transition"><i data-lucide="skip-forward" class="w-4 h-4"></i> Next Month</button>
+            <button id="simAuto" class="flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 font-semibold hover:bg-slate-300 dark:hover:bg-slate-700 transition"><i data-lucide="play" class="w-4 h-4" id="autoIcon"></i> <span id="autoLabel">Auto</span></button>
+            <button id="simReset" class="flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+
+        <div id="investInsight" class="insight-box mb-6"></div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="text-xs text-slate-400 font-medium">Total Value</div>
+            <div id="invTotal" class="text-2xl font-extrabold mt-1">$10,000</div>
+          </div>
+          <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="text-xs text-slate-400 font-medium">Total Return</div>
+            <div id="invReturn" class="text-2xl font-extrabold mt-1 text-slate-400">0.0%</div>
+          </div>
+          <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="text-xs text-slate-400 font-medium">Month</div>
+            <div id="invMonth" class="text-2xl font-extrabold mt-1">0</div>
+          </div>
+          <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="text-xs text-slate-400 font-medium">Unallocated Cash</div>
+            <div id="invCash" class="text-2xl font-extrabold mt-1">$0</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+          <!-- Allocation panel -->
+          <div class="xl:col-span-2 rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-bold text-lg mb-1">Allocate Your Capital</h3>
+            <p class="text-sm text-slate-400 mb-5">Drag to distribute. Must total ≤ 100%.</p>
+            <div id="allocSliders" class="space-y-5"></div>
+            <div class="mt-5 flex items-center justify-between text-sm font-semibold">
+              <span>Allocated</span>
+              <span id="allocTotalPct" class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400">0%</span>
+            </div>
+          </div>
+
+          <!-- Chart + holdings -->
+          <div class="xl:col-span-3 space-y-6">
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg">Performance</h3>
+                <span class="text-xs px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Value by asset over time</span>
+              </div>
+              <div class="h-72"><canvas id="invChart"></canvas></div>
+            </div>
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h3 class="font-bold text-lg mb-4">Holdings</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="text-left text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                    <tr><th class="py-2 font-medium">Asset</th><th class="py-2 font-medium">Risk</th><th class="py-2 font-medium text-right">Value</th><th class="py-2 font-medium text-right">Change</th></tr>
+                  </thead>
+                  <tbody id="holdingsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h3 class="font-bold text-lg mb-4 flex items-center gap-2"><i data-lucide="newspaper" class="w-5 h-5 text-amber-500"></i> Market News Feed</h3>
+          <div id="newsFeed" class="space-y-2 max-h-56 overflow-y-auto text-sm">
+            <p class="text-slate-400">Advance the simulation to generate market events…</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= BUDGET ========================= -->
+      <section id="view-budget" class="view animate-fade-in">
+        <div class="mb-6">
+          <h1 class="text-3xl lg:text-4xl font-extrabold tracking-tight">Budget & Cash Flow Planner</h1>
+          <p class="text-slate-500 dark:text-slate-400 mt-1">Map your monthly money and measure it against the 50/30/20 rule.</p>
+        </div>
+
+        <div id="budgetInsight" class="insight-box mb-6"></div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+          <div class="xl:col-span-3 space-y-6">
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h3 class="font-bold text-lg mb-4 flex items-center gap-2"><i data-lucide="arrow-down-to-line" class="w-5 h-5 text-emerald-500"></i> Income</h3>
+              <div class="grid sm:grid-cols-2 gap-4" id="incomeInputs"></div>
+            </div>
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h3 class="font-bold text-lg mb-4 flex items-center gap-2"><i data-lucide="arrow-up-from-line" class="w-5 h-5 text-red-500"></i> Monthly Expenses</h3>
+              <div class="grid sm:grid-cols-2 gap-4" id="expenseInputs"></div>
+            </div>
+          </div>
+
+          <div class="xl:col-span-2 space-y-6">
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h3 class="font-bold text-lg mb-4">Cash Flow</h3>
+              <div class="h-56 flex items-center justify-center"><canvas id="budgetDoughnut"></canvas></div>
+              <div class="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
+                <div class="rounded-xl p-3 bg-slate-100 dark:bg-slate-800"><div class="text-xs text-slate-400">Income</div><div id="bIncome" class="font-bold text-emerald-500">$0</div></div>
+                <div class="rounded-xl p-3 bg-slate-100 dark:bg-slate-800"><div class="text-xs text-slate-400">Expenses</div><div id="bExpense" class="font-bold text-red-500">$0</div></div>
+                <div class="rounded-xl p-3 bg-slate-100 dark:bg-slate-800"><div class="text-xs text-slate-400">Left</div><div id="bLeft" class="font-bold">$0</div></div>
+              </div>
+            </div>
+
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h3 class="font-bold text-lg mb-4">50/30/20 Rule Analyzer</h3>
+              <div id="ruleAnalyzer" class="space-y-5"></div>
+            </div>
+
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="font-bold text-lg">Savings Projection</h3>
+                <span class="text-xs px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">If invested at 7%/yr</span>
+              </div>
+              <p class="text-sm text-slate-400 mb-4">Where today's monthly surplus could take you.</p>
+              <div class="h-48"><canvas id="budgetProjChart"></canvas></div>
+              <p id="budgetProjNote" class="text-sm text-slate-500 dark:text-slate-400 mt-3"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= TAX ========================= -->
+      <section id="view-tax" class="view animate-fade-in">
+        <div class="mb-6">
+          <div class="flex flex-wrap items-center gap-3">
+            <h1 class="text-3xl lg:text-4xl font-extrabold tracking-tight">Progressive Tax Calculator</h1>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400"><i data-lucide="flag" class="w-3.5 h-3.5"></i> Illustrative India · Old Regime · shown in ₹</span>
+          </div>
+          <p class="text-slate-500 dark:text-slate-400 mt-1">See exactly how each rupee is taxed — and how deductions change the game.</p>
+        </div>
+
+        <div id="taxInsight" class="insight-box mb-6"></div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+          <div class="xl:col-span-3 space-y-6">
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-bold text-lg">Annual Gross Income</h3>
+                <span id="taxIncomeLabel" class="text-2xl font-extrabold text-brand-500">₹12,00,000</span>
+              </div>
+              <input type="range" id="taxIncome" min="0" max="5000000" step="10000" value="1200000" class="w-full mt-3" />
+              <div class="flex justify-between text-xs text-slate-400 mt-2"><span id="taxTickMin">₹0L</span><span id="taxTickMid">₹25L</span><span id="taxTickMax">₹50L</span></div>
+
+              <h4 class="font-semibold mt-6 mb-3 flex items-center gap-2"><i data-lucide="scissors" class="w-4 h-4 text-brand-500"></i> Deductions</h4>
+              <div id="deductions" class="grid sm:grid-cols-3 gap-3"></div>
+            </div>
+
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h3 class="font-bold text-lg mb-4">Tax by Bracket</h3>
+              <div id="bracketBars" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <div class="xl:col-span-2 space-y-6">
+            <div class="rounded-3xl p-6 bg-gradient-to-br from-slate-800 to-slate-900 dark:from-slate-800 dark:to-slate-950 text-white shadow-lg">
+              <div class="grid grid-cols-2 gap-4">
+                <div><div class="text-xs text-slate-400">Taxable Income</div><div id="taxTaxable" class="text-xl font-extrabold mt-1">$0</div></div>
+                <div><div class="text-xs text-slate-400">Total Tax</div><div id="taxTotal" class="text-xl font-extrabold mt-1 text-red-400">$0</div></div>
+                <div><div class="text-xs text-slate-400">Take-Home</div><div id="taxNet" class="text-xl font-extrabold mt-1 text-emerald-400">$0</div></div>
+                <div><div class="text-xs text-slate-400">Deducted</div><div id="taxDeducted" class="text-xl font-extrabold mt-1 text-amber-400">$0</div></div>
+              </div>
+              <div class="mt-5 pt-5 border-t border-slate-700 grid grid-cols-2 gap-4">
+                <div><div class="text-xs text-slate-400">Marginal Rate</div><div id="taxMarginal" class="text-2xl font-extrabold mt-1">0%</div></div>
+                <div><div class="text-xs text-slate-400">Effective Rate</div><div id="taxEffective" class="text-2xl font-extrabold mt-1 text-brand-300">0%</div></div>
+              </div>
+            </div>
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h3 class="font-bold text-lg mb-4">Income Distribution</h3>
+              <div class="h-56 flex items-center justify-center"><canvas id="taxDoughnut"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= GROWTH LAB ========================= -->
+      <section id="view-grow" class="view animate-fade-in">
+        <div class="mb-6">
+          <h1 class="text-3xl lg:text-4xl font-extrabold tracking-tight">Growth Lab</h1>
+          <p class="text-slate-500 dark:text-slate-400 mt-1">See how compound interest and time turn small, steady contributions into real wealth.</p>
+        </div>
+
+        <div id="growInsight" class="insight-box mb-6"></div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+          <!-- Inputs -->
+          <div class="xl:col-span-2 space-y-6">
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center gap-2 mb-5">
+                <span class="w-3 h-3 rounded-full bg-brand-500"></span>
+                <h3 class="font-bold text-lg">Scenario A</h3>
+              </div>
+              <div id="growInputsA" class="space-y-5"></div>
+            </div>
+
+            <label class="flex items-center gap-3 px-5 py-4 rounded-2xl bg-slate-100 dark:bg-slate-800 cursor-pointer select-none">
+              <input type="checkbox" id="growCompare" class="w-4 h-4 accent-brand-500" />
+              <span class="font-semibold text-sm">Compare a second "what-if" scenario</span>
+            </label>
+
+            <div id="growPanelB" class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hidden">
+              <div class="flex items-center gap-2 mb-5">
+                <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                <h3 class="font-bold text-lg">Scenario B</h3>
+              </div>
+              <div id="growInputsB" class="space-y-5"></div>
+            </div>
+          </div>
+
+          <!-- Results + chart -->
+          <div class="xl:col-span-3 space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="text-xs text-slate-400 font-medium">Final Balance</div>
+                <div id="growFinal" class="text-2xl font-extrabold mt-1 text-brand-500">$0</div>
+              </div>
+              <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="text-xs text-slate-400 font-medium">You Contributed</div>
+                <div id="growContrib" class="text-2xl font-extrabold mt-1">$0</div>
+              </div>
+              <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="text-xs text-slate-400 font-medium">Interest Earned</div>
+                <div id="growInterest" class="text-2xl font-extrabold mt-1 text-emerald-500">$0</div>
+              </div>
+              <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="text-xs text-slate-400 font-medium">Growth Multiple</div>
+                <div id="growMultiple" class="text-2xl font-extrabold mt-1">0×</div>
+              </div>
+            </div>
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg">Balance Over Time</h3>
+                <span class="text-xs px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Contributions vs compounding</span>
+              </div>
+              <div class="h-72"><canvas id="growChart"></canvas></div>
+            </div>
+
+            <!-- Goal planner -->
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <h3 class="font-bold text-lg mb-1 flex items-center gap-2"><i data-lucide="target" class="w-5 h-5 text-brand-500"></i> Goal Planner</h3>
+              <p class="text-sm text-slate-400 mb-5">Work backwards: how much must you save each month to hit a target?</p>
+              <div class="grid sm:grid-cols-2 gap-x-6 gap-y-5">
+                <div id="goalInputs" class="space-y-5"></div>
+                <div class="rounded-2xl p-5 bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-900 flex flex-col justify-center">
+                  <div class="text-xs text-brand-700 dark:text-brand-300 font-semibold uppercase tracking-wide">Required monthly saving</div>
+                  <div id="goalMonthly" class="text-4xl font-extrabold text-brand-600 dark:text-brand-400 mt-2">$0</div>
+                  <div id="goalNote" class="text-sm text-slate-500 dark:text-slate-400 mt-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= DEBT PAYOFF ========================= -->
+      <section id="view-debt" class="view animate-fade-in">
+        <div class="mb-6">
+          <h1 class="text-3xl lg:text-4xl font-extrabold tracking-tight">Debt Payoff Simulator</h1>
+          <p class="text-slate-500 dark:text-slate-400 mt-1">See how interest stretches a loan — and how a little extra each month crushes it.</p>
+        </div>
+
+        <div id="debtInsight" class="insight-box mb-6"></div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
+          <div class="xl:col-span-2 rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-bold text-lg mb-5">Your Debt</h3>
+            <div id="debtInputs" class="space-y-5"></div>
+          </div>
+
+          <div class="xl:col-span-3 space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="text-xs text-slate-400 font-medium">Time to Payoff</div>
+                <div id="debtMonths" class="text-2xl font-extrabold mt-1">—</div>
+              </div>
+              <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="text-xs text-slate-400 font-medium">Total Interest</div>
+                <div id="debtInterest" class="text-2xl font-extrabold mt-1 text-red-500">$0</div>
+              </div>
+              <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="text-xs text-slate-400 font-medium">Total Paid</div>
+                <div id="debtTotal" class="text-2xl font-extrabold mt-1">$0</div>
+              </div>
+              <div class="rounded-2xl p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div class="text-xs text-slate-400 font-medium">Saved by Extra</div>
+                <div id="debtSaved" class="text-2xl font-extrabold mt-1 text-emerald-500">$0</div>
+              </div>
+            </div>
+            <div class="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-lg">Balance Over Time</h3>
+                <span class="text-xs px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">Minimum vs with extra</span>
+              </div>
+              <div class="h-72"><canvas id="debtChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= FOOTER ========================= -->
+      <footer class="mt-12 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
+        <div class="bg-gradient-to-br from-brand-600 via-brand-700 to-slate-900 px-6 sm:px-8 py-6 text-white">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-white/15 flex items-center justify-center text-xl font-extrabold">⚡</div>
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-brand-100">Team</div>
+              <div class="text-2xl font-extrabold tracking-tight leading-none">Code Crushers</div>
+            </div>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6 px-6 sm:px-8 py-6">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Team Members</div>
+            <ul class="space-y-2">
+              <li class="flex items-center gap-2.5 font-semibold">
+                <i data-lucide="user-round" class="w-4 h-4 text-brand-500"></i> Jashanpreet Singh
+              </li>
+              <li class="flex items-center gap-2.5 font-semibold">
+                <i data-lucide="user-round" class="w-4 h-4 text-brand-500"></i> Raghav Jindal
+              </li>
+            </ul>
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
+              <i data-lucide="target" class="w-3.5 h-3.5"></i> Problem Statement
+              <span class="ml-1.5 px-2 py-0.5 rounded-full bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300 font-black tracking-normal normal-case text-[11px] border border-brand-300/40 dark:border-brand-500/30">FIN-01</span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Develop an interactive platform that educates users about budgeting, investments,
+              taxation, and personal finance through simulations and visual learning.
+            </p>
+          </div>
+        </div>
+        <div class="px-6 sm:px-8 py-4 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+          <span>WealthForge · Financial Literacy Simulator</span>
+          <span>Built by Team Code Crushers</span>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- ===== Event modal ===== -->
+  <div id="eventModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-black/60 glass">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-8 shadow-2xl animate-pop-in border border-slate-200 dark:border-slate-800">
+      <div id="eventIcon" class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5"></div>
+      <h3 id="eventTitle" class="text-2xl font-extrabold text-center"></h3>
+      <p id="eventDesc" class="text-slate-500 dark:text-slate-400 text-center mt-3"></p>
+      <div id="eventImpact" class="mt-5 text-center text-sm font-semibold"></div>
+      <button id="eventClose" class="mt-6 w-full py-3 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white font-semibold hover:brightness-110 transition">Got it</button>
+    </div>
+  </div>
+
+  <!-- ===== Guided tour modal ===== -->
+  <div id="tourModal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-black/60 glass">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-8 shadow-2xl animate-pop-in border border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between mb-5">
+        <span id="tourStepBadge" class="text-xs font-bold uppercase tracking-wider text-brand-500">Step 1 / 4</span>
+        <button id="tourSkip" class="text-sm text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 font-semibold">Skip</button>
+      </div>
+      <div id="tourIcon" class="w-16 h-16 rounded-2xl flex items-center justify-center mb-5 bg-brand-100 dark:bg-brand-950 text-brand-500"></div>
+      <h3 id="tourTitle" class="text-2xl font-extrabold"></h3>
+      <p id="tourDesc" class="text-slate-500 dark:text-slate-400 mt-3"></p>
+      <div class="flex items-center justify-between mt-7">
+        <div id="tourDots" class="flex gap-1.5"></div>
+        <button id="tourNext" class="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white font-semibold hover:brightness-110 transition">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Toast container ===== -->
+  <div id="toasts" class="fixed top-4 right-4 z-[70] space-y-3 w-80 max-w-[calc(100vw-2rem)]"></div>
+
+  <!-- ===== Account chip + logout (independent of app state) ===== -->
+  <script>
+    (function () {
+      var u = {};
+      try { u = JSON.parse(localStorage.getItem('finsim_auth')) || {}; } catch (e) {}
+      var name = u.name || 'Guest';
+      var nameEl = document.getElementById('userName');
+      var emailEl = document.getElementById('userEmail');
+      var avatarEl = document.getElementById('userAvatar');
+      if (nameEl) nameEl.textContent = name;
+      if (emailEl) emailEl.textContent = u.email || (u.guest ? 'Guest session' : 'Signed in');
+      if (avatarEl) avatarEl.textContent = (name.trim()[0] || 'U').toUpperCase();
+      var out = document.getElementById('logoutBtn');
+      if (out) out.addEventListener('click', function () {
+        localStorage.removeItem('finsim_auth');
+        location.replace('landing.html');
+      });
+    })();
+  </script>
+
+  <!-- ===== WealthForge AI · Investment Coach (custom floating assistant) ===== -->
+  <div id="wfAssistant" class="fixed bottom-5 right-5 z-[55] flex flex-col items-end font-sans">
+    <!-- Chat panel -->
+    <div id="wfPanel" class="hidden mb-3 w-[min(92vw,384px)] h-[min(72vh,560px)] flex-col rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 animate-pop-in origin-bottom-right">
+      <div class="flex items-center gap-3 px-4 py-3 bg-gradient-to-br from-brand-600 to-brand-800 text-white shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center"><i data-lucide="bot" class="w-5 h-5"></i></div>
+        <div class="flex-1 min-w-0">
+          <div class="font-bold leading-none">WealthForge AI</div>
+          <div class="text-[11px] text-brand-100 mt-1 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span> Personal Finance Coach · online</div>
+        </div>
+        <button id="wfClose" title="Close chat" aria-label="Close chat" class="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="wfMessages" class="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-slate-50 dark:bg-slate-950/40 text-sm"></div>
+      <div id="wfChips" class="px-3 pt-2 flex flex-wrap gap-2 bg-slate-50 dark:bg-slate-950/40"></div>
+      <form id="wfForm" class="p-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0">
+        <div class="flex items-center gap-2">
+          <input id="wfInput" type="text" autocomplete="off" placeholder="Ask me anything about money…"
+            class="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 outline-none focus:ring-2 focus:ring-brand-500/40 transition" />
+          <button type="submit" title="Send" aria-label="Send" class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white flex items-center justify-center hover:brightness-110 transition"><i data-lucide="send" class="w-4 h-4"></i></button>
+        </div>
+        <div class="text-[10px] text-slate-400 text-center mt-2">Educational only · not financial advice</div>
+      </form>
+    </div>
+    <!-- Floating button -->
+    <button id="wfFab" title="Ask the investment coach" aria-label="Open investment coach"
+      class="relative w-15 h-15 rounded-full bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-xl shadow-brand-500/40 flex items-center justify-center hover:brightness-110 hover:scale-105 transition"
+      style="width:60px;height:60px;">
+      <span class="absolute inset-0 rounded-full bg-brand-500 animate-ping opacity-20"></span>
+      <i data-lucide="message-circle" class="w-7 h-7 relative wf-ic-open"></i>
+      <i data-lucide="x" class="w-7 h-7 relative wf-ic-close hidden"></i>
+    </button>
+  </div>
+
+  <script>
+  (function () {
+    /* WealthForge AI — a custom, offline investment coach.
+       Matches the user's question against an investment knowledge base and can
+       tailor answers using their live allocation from localStorage. No backend. */
+    var $ = function (id) { return document.getElementById(id); };
+    var SYM = { INR:'₹', USD:'$', EUR:'€', GBP:'£', JPY:'¥', CAD:'CA$', AUD:'A$' };
+    var NAMES = { savings:'High-Yield Savings', etf:'Mutual Funds / ETFs', stocks:'Blue-Chip Stocks', crypto:'Crypto' };
+
+    function getState() { try { return JSON.parse(localStorage.getItem('finsim_state')) || {}; } catch (e) { return {}; } }
+    function userName() { try { var u = JSON.parse(localStorage.getItem('finsim_auth')) || {}; return (u.name || '').split(' ')[0] || ''; } catch (e) { return ''; } }
+
+    function ctxData() {
+      var s = getState(), inv = (s && s.invest) || {}, alloc = inv.alloc || {};
+      var keys = ['savings', 'etf', 'stocks', 'crypto'];
+      var totalPct = keys.reduce(function (a, k) { return a + (alloc[k] || 0); }, 0);
+      var held = keys.filter(function (k) { return (alloc[k] || 0) > 0; });
+      return { alloc: alloc, totalPct: totalPct, held: held, started: !!inv.started,
+               month: inv.month || 0, sym: SYM[(s && s.currency) || 'INR'] || '₹' };
+    }
+
+    // --- Personal-finance knowledge base: keyword-scored intents ---
+    // Multi-word keys are weighted higher than single words (see findReply),
+    // so a specific phrase ("credit score") beats an incidental word ("score").
+    var INTENTS = [
+      { id: 'greet', keys: ['hello', 'hi', 'hey', 'namaste', 'yo', 'good morning', 'good evening', 'good afternoon', 'sup', 'hii'],
+        reply: function () { var n = userName(); return 'Hi' + (n ? ' ' + n : '') + '! 👋 I\'m **WealthForge AI**, your personal-finance coach. Ask me anything about money — budgeting, saving, investing, debt, taxes, credit scores, retirement, or insurance. I can also **review your portfolio**. What\'s on your mind?'; } },
+      { id: 'howareyou', keys: ['how are you', 'how r u', 'how is it going', 'how do you do', 'whats up', 'what is up', 'how are things'],
+        reply: function () { return 'Doing great and ready to help! 😊 I\'m here to make money simple. Ask me about **budgeting, saving, investing, debt, taxes, credit scores, retirement**, or say **"review my portfolio"** — what would you like to explore?'; } },
+      { id: 'thanks', keys: ['thank', 'thanks', 'thx', 'appreciate', 'helpful', 'great answer', 'awesome', 'nice one', 'got it'],
+        reply: function () { return 'You\'re welcome! 🙌 Happy to help. Ask me anything else about your money — or head back to the simulators to put it into practice.'; } },
+      { id: 'bye', keys: ['bye', 'goodbye', 'see you', 'see ya', 'later', 'thats all', 'that is all', 'good night', 'gtg'],
+        reply: function () { return 'Take care! 👋 Keep building those money habits — small, consistent steps beat big one-off moves. Come back anytime you have a question.'; } },
+      { id: 'about', keys: ['what is this', 'what is wealthforge', 'what is this app', 'about this', 'what does this app', 'what is this site', 'purpose of this', 'this platform'],
+        reply: function () { return '**WealthForge** is a risk-free financial-literacy simulator. You learn money by *doing* — allocate virtual capital in the **Investment Sim**, watch compounding in the **Growth Lab**, plan a **Budget**, crush **Debt**, model **Taxes**, and track it all with one **Financial Health Score**. No real money, no consequences — just practice. 🚀'; } },
+      { id: 'help', keys: ['help', 'what can you', 'who are you', 'what do you do', 'options', 'what can i ask', 'commands', 'topics'],
+        reply: function () { return 'I\'m your personal-finance coach — I can explain money topics and coach you on the simulator. Try asking:\n• "Review my portfolio"\n• "How do I make a budget?"\n• "How much should I save?"\n• "What is a credit score?"\n• "How does compound interest work?"\n• "Should I pay off debt or invest?"'; } },
+      { id: 'review', keys: ['review', 'my portfolio', 'my allocation', 'how am i doing', 'my investments', 'my mix', 'rate my'],
+        reply: function (c) {
+          if (c.totalPct === 0) return 'You haven\'t allocated any of your virtual capital yet. Head to **Investment Sim** and drag the sliders — a simple beginner split like **50% mutual funds / 30% stocks / 20% savings** is a great start. Want me to explain a good mix?';
+          var parts = c.held.map(function (k) { return NAMES[k] + ' **' + c.alloc[k] + '%**'; }).join(', ');
+          var notes = [];
+          if ((c.alloc.crypto || 0) >= 40) notes.push('⚠️ Crypto is **' + c.alloc.crypto + '%** — that\'s a lot of volatility. Most coaches cap speculative assets at **5–10%**.');
+          if (c.held.length === 1) notes.push('You\'re **100% in one asset**. Spreading across 3–4 types cushions you if any single one crashes.');
+          if ((c.alloc.savings || 0) >= 70) notes.push('You\'re heavily in savings — very safe, but it barely beats inflation. A slice in mutual funds could grow faster.');
+          if (c.totalPct < 100) notes.push('You still have **' + (100 - c.totalPct) + '%** in idle cash — even parking it in savings beats leaving it uninvested.');
+          return 'Here\'s your current mix: ' + parts + '.\n\n' + (notes.length ? notes.join('\n\n') : 'Nicely balanced across risk levels — keep advancing the months to see how it rides the market. 👍');
+        } },
+      { id: 'diversify', keys: ['diversif', 'spread', 'all eggs', 'one basket', 'balance my'],
+        reply: function () { return '**Diversification** means spreading money across different asset types so one bad performer can\'t sink you. If stocks dip, your savings and funds hold steady. A classic beginner rule: **don\'t put more than ~10%** in any single high-risk bet (like crypto), and hold a mix of low, moderate, and high-risk assets.'; } },
+      { id: 'risk', keys: ['risk', 'safe', 'volatil', 'lose money', 'dangerous'],
+        reply: function () { return 'Risk = how much an asset\'s value swings.\n• **Low:** savings — steady, small returns\n• **Moderate:** mutual funds / ETFs — bundles of many companies\n• **High:** individual stocks\n• **Extreme:** crypto\n\nHigher risk *can* mean higher returns, but also bigger losses. Match your risk to your **time horizon** — the longer you can wait, the more short-term swings you can ride out.'; } },
+      { id: 'howmuch', keys: ['how much', 'how much should', 'invest amount', 'what percent', 'how much to invest', 'start amount'],
+        reply: function () { return 'A common guideline is the **50/30/20 rule**: 50% needs, 30% wants, **20% saved/invested**. First build an **emergency fund** (3–6 months of expenses), then invest what you won\'t need soon. Even small, regular amounts add up hugely thanks to compounding — try the **Growth Lab** to see it.'; } },
+      { id: 'compound', keys: ['compound', 'compounding', 'interest grow', 'snowball', 'growth over time'],
+        reply: function () { return '**Compound interest** is earning returns on your returns. ₹10,000 at 10%/yr becomes ₹11,000 after year 1 — then year 2 grows on ₹11,000, not the original ₹10,000. Over decades this snowballs dramatically. The two biggest levers are **time** and **consistency**. Open the **Growth Lab** to watch it in action.'; } },
+      { id: 'sip', keys: ['sip', 'systematic', 'monthly invest', 'rupee cost', 'dollar cost', 'averaging', 'every month'],
+        reply: function () { return '**SIP / rupee-cost averaging** = investing a fixed amount on a schedule (say monthly) instead of one lump sum. You automatically buy more units when prices are low and fewer when high, smoothing out volatility and removing the guesswork of "timing the market." It\'s the simplest way to build wealth steadily.'; } },
+      { id: 'emergency', keys: ['emergency fund', 'rainy day', 'safety net', 'emergency'],
+        reply: function () { return 'An **emergency fund** is 3–6 months of living expenses kept in safe, easy-to-access savings. It stops you from selling investments at a bad time (or taking on debt) when something unexpected hits. Build this **before** taking on higher-risk investments.'; } },
+      { id: 'inflation', keys: ['inflation', 'purchasing power', 'money worth less', 'prices rise'],
+        reply: function () { return '**Inflation** quietly erodes cash — if prices rise ~6%/yr, money left idle loses value. That\'s why simply saving isn\'t enough: your investments need to **outpace inflation**. Assets like equity mutual funds have historically beaten inflation over the long run, though with more ups and downs.'; } },
+      { id: 'crypto', keys: ['crypto', 'bitcoin', 'ethereum', 'coin', 'btc'],
+        reply: function () { return 'Crypto is the **highest-risk** asset in the simulator — it can double or halve fast. It\'s fine as a small **"satellite"** slice (many keep it under **5–10%**), but it shouldn\'t be your core. Never invest money in it you can\'t afford to lose. Try allocating a small % in the sim and advance the months to feel the swings.'; } },
+      { id: 'stocks', keys: ['stock', 'equity', 'shares', 'blue chip', 'company'],
+        reply: function () { return 'Individual **stocks** are shares of one company — high potential return but high risk, since one company can stumble. For beginners, **diversified funds** (ETFs / mutual funds) that hold hundreds of companies are usually safer than hand-picking a few stocks.'; } },
+      { id: 'etf', keys: ['etf', 'mutual fund', 'index fund', 'index', 'fund'],
+        reply: function () { return '**Mutual funds / ETFs** bundle many companies into one investment, so you\'re instantly diversified. **Index funds** simply track a whole market and charge very low fees — they\'re a favourite for hands-off, long-term investors. This is the "moderate risk" core most portfolios are built around.'; } },
+      { id: 'savings', keys: ['savings', 'fixed deposit', ' fd', 'bank account', 'safe place'],
+        reply: function () { return '**High-yield savings** is your safest bucket — steady, tiny returns and no real risk. Perfect for your emergency fund and short-term goals. The catch: it usually **barely beats inflation**, so don\'t park *all* your money here if you\'re investing for years ahead.'; } },
+      { id: 'returns', keys: ['return', 'expected', 'how much can i make', 'profit', 'roi', 'average return'],
+        reply: function () { return 'Rough long-run *expectations* (never guaranteed):\n• Savings: low, steady\n• Mutual funds/ETFs: moderate\n• Stocks: higher, bumpier\n• Crypto: wildly variable\n\nHigher expected return always comes bundled with higher risk. Focus on a **sensible mix + time**, not chasing the single biggest number.'; } },
+      { id: 'tax', keys: ['tax', 'capital gain', 'ltcg', 'taxes on'],
+        reply: function () { return 'Investment gains are usually taxed when you **sell** at a profit (capital gains). Long-held investments often get taxed more gently than quick trades — another reason patience pays. Check the **Tax Calculator** tab to see how income slabs and deductions work.'; } },
+      { id: 'begin', keys: ['beginner', 'start investing', 'how do i start', 'new to', 'getting started', 'first time'],
+        reply: function () { return 'A simple beginner path:\n1. **Emergency fund** first (3–6 months expenses in savings)\n2. Clear high-interest **debt**\n3. Start a **monthly SIP** into a diversified index/mutual fund\n4. Add a small slice of stocks; keep crypto tiny\n5. **Stay consistent** and let compounding work\n\nPractice all of this risk-free right here in the **Investment Sim** and **Growth Lab**.'; } },
+      { id: 'debt', keys: ['debt', 'loan', 'pay off', 'credit card', 'emi', 'borrow', 'owe money', 'repay'],
+        reply: function () { return 'General rule: if a debt\'s interest rate is **higher than your expected investment return**, pay it off first — guaranteed savings beat uncertain gains. High-interest credit-card debt almost always wins that comparison. Model it in the **Debt Payoff** tab to see how much interest extra payments save.'; } },
+
+      // ---- Budgeting & everyday money ----
+      { id: 'budget', keys: ['budget', 'budgeting', 'make a budget', 'monthly plan', 'plan my money', 'track expenses', 'spending plan', 'where does my money go'],
+        reply: function () { return 'A **budget** is just a plan for every rupee. The easiest starting point is the **50/30/20 rule**: **50% needs** (rent, food, bills), **30% wants** (dining, fun), **20% savings & debt payoff**. List your income, subtract fixed needs, cap your wants, and pay yourself the savings *first*. Try the **Budget Planner** tab — it scores your split against 50/30/20 live.'; } },
+      { id: 'save', keys: ['save money', 'saving', 'how to save', 'spend less', 'cut spending', 'save more', 'put aside'],
+        reply: function () { return 'The golden rule of saving: **pay yourself first** — set aside savings the moment income arrives, *before* spending. Automate it so it\'s effortless. Quick wins: track where money leaks, trim recurring subscriptions, and follow the **50/30/20 rule** (aim for 20% saved). Then let that money grow instead of sitting idle — check the **Growth Lab**.'; } },
+      { id: 'needswants', keys: ['needs vs wants', 'need or want', 'needs and wants', 'necessity', 'essential spending', 'discretionary'],
+        reply: function () { return '**Needs** are things you can\'t live without — rent, groceries, utilities, minimum debt payments. **Wants** make life nicer but are optional — dining out, streaming, upgrades. A healthy budget keeps needs around **50%** of income and wants around **30%**, leaving **20%** to save and invest. Being honest about which is which is the whole game.'; } },
+      { id: 'rule503020', keys: ['50/30/20', '50 30 20', 'fifty thirty twenty', 'budget rule', 'budgeting rule'],
+        reply: function () { return 'The **50/30/20 rule** splits your take-home pay into three buckets:\n• **50% needs** — essentials you must pay\n• **30% wants** — lifestyle & fun\n• **20% savings/investing** — plus extra debt payoff\n\nIt\'s a simple guardrail, not a straitjacket — adjust the ratios to your life, but keep that 20% for your future self. The **Budget Planner** grades you against it instantly.'; } },
+      { id: 'goal', keys: ['financial goal', 'money goal', 'goal setting', 'save for', 'target amount', 'reach my goal', 'saving goal', 'buy a house', 'buy a car'],
+        reply: function () { return 'Great goals are **specific and time-bound**: "₹3,00,000 for a car in 3 years," not "save more." Work backwards — divide the target by the months you have to find your monthly contribution, then automate it. Short-term goals (under ~3 yrs) belong in safe savings; long-term goals can ride higher-return investments. The **Growth Lab** shows exactly what monthly amount hits your target.'; } },
+
+      // ---- Credit, banking, insurance, retirement ----
+      { id: 'creditscore', keys: ['credit score', 'cibil', 'credit rating', 'credit report', 'improve credit', 'build credit', 'fico'],
+        reply: function () { return 'Your **credit score** is a 300–900 (CIBIL) number lenders use to judge how reliably you repay. It rises when you **pay bills on time**, keep credit-card usage **below ~30%** of the limit, avoid too many new loans at once, and keep old accounts open. A strong score means cheaper loans later — on-time payment history is the single biggest factor.'; } },
+      { id: 'bank', keys: ['bank account', 'banking', 'savings account', 'current account', 'checking account', 'which account', 'open an account'],
+        reply: function () { return 'Two accounts cover most people: a **savings account** for your emergency fund and short-term cash (earns a little interest, easy access), and a spending account for day-to-day bills. Look for **low/no fees** and a decent interest rate. Keep only what you need for spending in easy reach — park the rest where it can grow.'; } },
+      { id: 'insurance', keys: ['insurance', 'health cover', 'life insurance', 'term plan', 'medical cover', 'premium', 'policy'],
+        reply: function () { return '**Insurance** protects your finances from disasters you can\'t self-fund. Priorities: **health insurance** (medical bills can wipe out savings) and, if people depend on your income, **term life insurance** (cheap, pure protection). Insurance is for catastrophes — don\'t treat it as an investment; keep those separate.'; } },
+      { id: 'retirement', keys: ['retirement', 'retire', 'pension', 'nps', 'ppf', 'retirement fund', '401k', 'retire early'],
+        reply: function () { return 'The secret to retirement is **starting early** — compounding does the heavy lifting over decades. Invest a steady slice of income every month into diversified funds and let it grow untouched. Someone who starts at 25 can end up far ahead of someone who starts at 35 saving *more*, purely because of extra compounding years. See it for yourself in the **Growth Lab**.'; } },
+      { id: 'networth', keys: ['net worth', 'networth', 'how much am i worth', 'assets minus liabilities', 'total wealth'],
+        reply: function () { return '**Net worth = what you own − what you owe** (assets minus debts). It\'s the single best snapshot of financial health. Grow it two ways: **increase assets** (save & invest) and **shrink liabilities** (pay down debt). Track it over time — a steadily rising net worth means you\'re winning, regardless of income size.'; } },
+      { id: 'income', keys: ['income', 'salary', 'earn more', 'cash flow', 'cashflow', 'side hustle', 'passive income', 'make money'],
+        reply: function () { return 'Growing wealth has two levers: **earn more** and **keep more**. Passive income (dividends, interest, rent) is money that works while you sleep — it comes from investing what you save today. But earning more only helps if you don\'t inflate your spending to match. Widen the gap between income and expenses, then invest the difference.'; } },
+      { id: 'gold', keys: ['gold', 'real estate', 'property', 'commodit', 'silver', 'physical asset'],
+        reply: function () { return '**Gold and real estate** are alternative assets. Gold is a classic hedge that tends to hold value when markets wobble, but it produces no income. Real estate can generate rent and appreciate, but it\'s costly and hard to sell quickly. Both are fine as a *slice* of a diversified plan — just don\'t let any single asset dominate everything.'; } },
+      { id: 'scam', keys: ['scam', 'fraud', 'get rich quick', 'guaranteed returns', 'too good to be true', 'ponzi', 'double my money'],
+        reply: function () { return '🚩 Red flags of a scam: **guaranteed high returns**, pressure to act *now*, "double your money" promises, or anything you can\'t explain. Real investing has no guarantees and builds wealth slowly. If it sounds too good to be true, it is. Protect yourself: verify, never share OTPs/passwords, and walk away from urgency.'; } },
+
+      { id: 'debtvsinvest', keys: ['pay off debt or invest', 'debt or invest', 'invest or pay debt', 'debt vs invest'],
+        reply: function () { return 'Compare the numbers: if your **debt\'s interest rate is higher than your expected investment return**, clear the debt first — that\'s a guaranteed return. High-interest credit-card debt (30%+) almost always beats investing. But keep a small **emergency fund** even while paying debt, and don\'t skip any employer match. Model both in the **Debt Payoff** and **Growth Lab** tabs.'; } }
+    ];
+
+    // Common filler words ignored when scoring the fallback.
+    var STOP = { the:1, a:1, an:1, is:1, are:1, do:1, does:1, i:1, my:1, me:1, to:1, of:1, for:1, in:1, on:1, and:1, or:1, what:1, how:1, should:1, can:1, you:1, about:1, with:1, it:1, this:1, that:1 };
+
+    function findReply(msg, c) {
+      // Normalise: lowercase, strip punctuation, collapse spaces.
+      var norm = ' ' + msg.toLowerCase().replace(/[^a-z0-9%/ ]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+      var best = null, bestScore = 0;
+      INTENTS.forEach(function (it) {
+        var score = 0;
+        it.keys.forEach(function (k) {
+          var words = k.split(' ').length;
+          // Whole-word/phrase hit scores much higher than an incidental substring.
+          if (norm.indexOf(' ' + k + ' ') !== -1) score += words * words * 3;
+          else if (norm.indexOf(k) !== -1) score += words; // stem match e.g. "diversif"
+        });
+        if (score > bestScore) { bestScore = score; best = it; }
+      });
+      if (best && bestScore > 0) return best.reply(c);
+      return smartFallback(norm, c);
+    }
+
+    // When nothing matched cleanly, find the topic with the most word overlap and
+    // point the user toward it — never a dead end.
+    function smartFallback(norm, c) {
+      var words = norm.trim().split(' ').filter(function (w) { return w.length > 2 && !STOP[w]; });
+      var best = null, bestScore = 0;
+      INTENTS.forEach(function (it) {
+        if (it.id === 'greet' || it.id === 'howareyou' || it.id === 'thanks' || it.id === 'bye') return;
+        var score = 0;
+        words.forEach(function (w) {
+          it.keys.forEach(function (k) { if (k.indexOf(w) !== -1 || w.indexOf(k) !== -1) score++; });
+        });
+        if (score > bestScore) { bestScore = score; best = it; }
+      });
+      if (best && bestScore > 0) {
+        return 'I think you\'re asking about that topic — here\'s what I know:\n\n' + best.reply(c);
+      }
+      return 'Good question! I\'m your **money coach** and can help with **budgeting, saving, investing, debt, taxes, credit scores, retirement, insurance**, and more — or say **"review my portfolio"**. Try rephrasing, or pick one of those and I\'ll break it down simply. 💡';
+    }
+
+    // --- Rendering ---
+    var msgWrap = $('wfMessages'), panel = $('wfPanel'), fab = $('wfFab');
+    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function fmt(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>'); }
+
+    function addMsg(who, html) {
+      var row = document.createElement('div');
+      if (who === 'user') {
+        row.className = 'flex justify-end';
+        row.innerHTML = '<div class="max-w-[80%] px-3.5 py-2.5 rounded-2xl rounded-br-md bg-gradient-to-br from-brand-500 to-brand-700 text-white">' + html + '</div>';
+      } else {
+        row.className = 'flex gap-2.5';
+        row.innerHTML = '<div class="w-7 h-7 shrink-0 rounded-lg bg-brand-100 dark:bg-brand-950 text-brand-600 dark:text-brand-400 flex items-center justify-center"><i data-lucide="bot" class="w-4 h-4"></i></div>' +
+          '<div class="max-w-[80%] px-3.5 py-2.5 rounded-2xl rounded-bl-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 leading-relaxed">' + html + '</div>';
+      }
+      msgWrap.appendChild(row);
+      if (window.lucide) lucide.createIcons();
+      msgWrap.scrollTop = msgWrap.scrollHeight;
+      return row;
+    }
+
+    function botTyping() {
+      var row = document.createElement('div');
+      row.className = 'flex gap-2.5';
+      row.innerHTML = '<div class="w-7 h-7 shrink-0 rounded-lg bg-brand-100 dark:bg-brand-950 text-brand-600 dark:text-brand-400 flex items-center justify-center"><i data-lucide="bot" class="w-4 h-4"></i></div>' +
+        '<div class="px-4 py-3 rounded-2xl rounded-bl-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><div class="flex gap-1"><span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce"></span><span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" style="animation-delay:.15s"></span><span class="w-1.5 h-1.5 rounded-full bg-slate-400 animate-bounce" style="animation-delay:.3s"></span></div></div>';
+      msgWrap.appendChild(row);
+      if (window.lucide) lucide.createIcons();
+      msgWrap.scrollTop = msgWrap.scrollHeight;
+      return row;
+    }
+
+    function ask(msg) {
+      addMsg('user', esc(msg));
+      var typing = botTyping();
+      setTimeout(function () {
+        typing.remove();
+        addMsg('bot', fmt(findReply(msg, ctxData())));
+      }, 480);
+    }
+
+    // Suggestion chips
+    var CHIPS = ['How do I make a budget?', 'How much should I save?', 'What is a credit score?', 'Review my portfolio', 'Pay off debt or invest?'];
+    var chipWrap = $('wfChips');
+    function renderChips() {
+      chipWrap.innerHTML = '';
+      CHIPS.forEach(function (t) {
+        var b = document.createElement('button');
+        b.className = 'text-xs font-semibold px-3 py-1.5 rounded-full bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-900 hover:bg-brand-100 dark:hover:bg-brand-900/50 transition';
+        b.textContent = t;
+        b.addEventListener('click', function () { ask(t); });
+        chipWrap.appendChild(b);
+      });
+    }
+
+    // Open / close
+    var opened = false;
+    function setFab(open) {
+      var oi = document.querySelector('.wf-ic-open'), ci = document.querySelector('.wf-ic-close');
+      if (oi) oi.classList.toggle('hidden', open);
+      if (ci) ci.classList.toggle('hidden', !open);
+    }
+    function openChat() {
+      panel.classList.remove('hidden'); panel.classList.add('flex');
+      setFab(true);
+      if (!opened) {
+        opened = true;
+        var n = userName();
+        addMsg('bot', fmt('Hey' + (n ? ' ' + n : '') + '! I\'m **WealthForge AI**, your personal-finance coach. Ask me anything about money — budgeting, saving, investing, debt, taxes, credit & more — or tap a suggestion below. 💡'));
+        renderChips();
+      }
+      setTimeout(function () { $('wfInput').focus(); }, 50);
+    }
+    function closeChat() {
+      panel.classList.add('hidden'); panel.classList.remove('flex');
+      setFab(false);
+    }
+    fab.addEventListener('click', function () { panel.classList.contains('hidden') ? openChat() : closeChat(); });
+    $('wfClose').addEventListener('click', closeChat);
+    $('wfForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = $('wfInput').value.trim();
+      if (!v) return;
+      $('wfInput').value = '';
+      ask(v);
+    });
+
+    if (window.lucide) lucide.createIcons();
+  })();
+  </script>
+
+</body>
+</html>
