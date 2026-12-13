@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Icon from './Icon';
 
 const TOUR_STEPS = [
   { icon: 'trending-up', title: 'Simulate investing', desc: 'In the Investment Sim, split a virtual $10,000 across savings, ETFs, stocks and crypto — then advance month by month and weather real market events.' },
@@ -53,7 +54,7 @@ const TourModal = ({ isOpen, onClose }) => {
           </div>
           
           <div className="w-16 h-16 rounded-2xl flex items-center justify-center mb-5 bg-brand-100 dark:bg-brand-950 text-brand-500">
-            <i data-lucide={current.icon} className="w-8 h-8"></i>
+            <Icon name={current.icon} className="w-8 h-8" />
           </div>
           
           <h3 className="text-2xl font-extrabold mb-3">{current.title}</h3>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Icon from '../components/Icon';
 import Rich from '../components/Rich';
 import BaseChart from '../components/BaseChart';
 import { toast } from '../components/Toast';
@@ -187,16 +188,16 @@ const InvestView = ({ appState, rates, updateState }) => {
           <p className="text-slate-500 dark:text-slate-400 mt-1">Allocate your virtual capital and ride the market month by month.</p>
         </div>
         <div className="flex items-center gap-2">
-          <button onClick={stepMonth} className="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white font-semibold shadow-lg shadow-brand-500/30 hover:brightness-110 transition"><i data-lucide="skip-forward" className="w-4 h-4"></i> Next Month</button>
+          <button onClick={stepMonth} className="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white font-semibold shadow-lg shadow-brand-500/30 hover:brightness-110 transition"><Icon name="skip-forward" className="w-4 h-4" /> Next Month</button>
           <button onClick={toggleAuto} className="flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 font-semibold hover:bg-slate-300 dark:hover:bg-slate-700 transition">
-            <i data-lucide={autoTimer ? 'pause' : 'play'} className="w-4 h-4"></i> <span>{autoTimer ? 'Pause' : 'Auto'}</span>
+            <Icon name={autoTimer ? 'pause' : 'play'} className="w-4 h-4" /> <span>{autoTimer ? 'Pause' : 'Auto'}</span>
           </button>
-          <button onClick={handleResetRequest} className="flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition"><i data-lucide="rotate-ccw" className="w-4 h-4"></i></button>
+          <button onClick={handleResetRequest} className="flex items-center gap-2 px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition"><Icon name="rotate-ccw" className="w-4 h-4" /></button>
         </div>
       </div>
 
       <div className={`mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-br ${insightClass} text-white shadow-lg flex items-start gap-4 animate-fade-in`}>
-        <div className="p-2.5 bg-white/20 rounded-xl shrink-0"><i data-lucide={insightIcon} className="w-6 h-6"></i></div>
+        <div className="p-2.5 bg-white/20 rounded-xl shrink-0"><Icon name={insightIcon} className="w-6 h-6" /></div>
         <div>
           <h3 className="font-bold text-lg mb-1">Insights &amp; Strategy</h3>
           <p className="text-white/90 leading-relaxed text-sm sm:text-base"><Rich text={insightText} /></p>
@@ -297,7 +298,7 @@ const InvestView = ({ appState, rates, updateState }) => {
       </div>
 
       <div className="mt-6 rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-        <h3 className="font-bold text-lg mb-4 flex items-center gap-2"><i data-lucide="newspaper" className="w-5 h-5 text-amber-500"></i> Market News Feed</h3>
+        <h3 className="font-bold text-lg mb-4 flex items-center gap-2"><Icon name="newspaper" className="w-5 h-5 text-amber-500" /> Market News Feed</h3>
         <div className="space-y-2 max-h-56 overflow-y-auto text-sm">
           {news.length === 0 && <p className="text-slate-400">Advance the simulation to generate market events…</p>}
           {news.map((item, idx) => (

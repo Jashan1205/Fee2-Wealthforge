@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from './Icon';
 
 const Header = ({ onMenuClick }) => {
   return (
@@ -8,7 +9,7 @@ const Header = ({ onMenuClick }) => {
         <span className="font-extrabold text-lg tracking-tight">WealthForge</span>
       </div>
       <button onClick={onMenuClick} title="Open menu" aria-label="Open menu" className="p-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800">
-        <i data-lucide="menu" className="w-6 h-6"></i>
+        <Icon name="menu" className="w-6 h-6" />
       </button>
     </header>
   );

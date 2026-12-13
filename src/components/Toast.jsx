@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Icon from './Icon';
 
 export const toastEvent = new EventTarget();
 
@@ -21,17 +22,12 @@ const Toast = () => {
     return () => toastEvent.removeEventListener('toast', handleToast);
   }, []);
 
-  useEffect(() => {
-    if (window.lucide) {
-      window.lucide.createIcons();
-    }
-  }, [toasts]);
 
   return (
     <div className="fixed bottom-4 right-4 z-[99] flex flex-col gap-2">
       {toasts.map(t => (
         <div key={t.id} className={`px-4 py-3 rounded-xl shadow-xl text-white font-semibold flex items-center gap-2 animate-slide-in ${t.type === 'error' ? 'bg-red-500' : 'bg-emerald-500'}`}>
-          <i data-lucide={t.type === 'error' ? 'alert-circle' : 'check-circle'} className="w-5 h-5"></i>
+          <Icon name={t.type === 'error' ? 'alert-circle' : 'check-circle'} className="w-5 h-5" />
           {t.message}
         </div>
       ))}

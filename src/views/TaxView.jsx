@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from '../components/Icon';
 import Rich from '../components/Rich';
 import BaseChart from '../components/BaseChart';
 import { DEDUCTIONS, computeTax, formatINR, formatINRLakh } from '../utils';
@@ -40,13 +41,13 @@ const TaxView = ({ appState, updateState }) => {
       <div className="mb-6">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-3xl lg:text-4xl font-extrabold tracking-tight">Progressive Tax Calculator</h1>
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400"><i data-lucide="flag" className="w-3.5 h-3.5"></i> Illustrative India &middot; Old Regime &middot; shown in ₹</span>
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400"><Icon name="flag" className="w-3.5 h-3.5" /> Illustrative India &middot; Old Regime &middot; shown in ₹</span>
         </div>
         <p className="text-slate-500 dark:text-slate-400 mt-1">See exactly how each rupee is taxed — and how deductions change the game.</p>
       </div>
 
       <div className={`mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-br ${insightClass} text-white shadow-lg flex items-start gap-4 animate-fade-in`}>
-        <div className="p-2.5 bg-white/20 rounded-xl shrink-0"><i data-lucide={insightIcon} className="w-6 h-6"></i></div>
+        <div className="p-2.5 bg-white/20 rounded-xl shrink-0"><Icon name={insightIcon} className="w-6 h-6" /></div>
         <div>
           <h3 className="font-bold text-lg mb-1">Insights &amp; Strategy</h3>
           <p className="text-white/90 leading-relaxed text-sm sm:text-base"><Rich text={insightText} /></p>
@@ -65,7 +66,7 @@ const TaxView = ({ appState, updateState }) => {
               <span>{formatINRLakh(0)}</span><span>{formatINRLakh(2500000)}</span><span>{formatINRLakh(5000000)}</span>
             </div>
 
-            <h4 className="font-semibold mt-6 mb-3 flex items-center gap-2"><i data-lucide="scissors" className="w-4 h-4 text-brand-500"></i> Deductions</h4>
+            <h4 className="font-semibold mt-6 mb-3 flex items-center gap-2"><Icon name="scissors" className="w-4 h-4 text-brand-500" /> Deductions</h4>
             <div className="grid sm:grid-cols-3 gap-3">
               {DEDUCTIONS.map(d => {
                 const on = appState.tax.deductions[d.key];

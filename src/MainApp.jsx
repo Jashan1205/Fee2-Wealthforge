@@ -102,11 +102,6 @@ const MainApp = ({ user, onLogout }) => {
     }
   }, [appState]);
 
-  useEffect(() => {
-    if (window.lucide) {
-      window.lucide.createIcons();
-    }
-  });
 
   useEffect(() => {
     if (!appState.tourSeen) {

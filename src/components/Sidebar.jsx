@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from './Icon';
 import { CURRENCIES } from '../utils';
 
 const Sidebar = ({ currentView, onViewChange, user, onLogout, theme, currency, onThemeToggle, onCurrencyChange, onReset, isOpen }) => {
@@ -9,7 +10,7 @@ const Sidebar = ({ currentView, onViewChange, user, onLogout, theme, currency, o
         onClick={() => onViewChange(view)}
         className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition ${active ? 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
       >
-        <i data-lucide={icon} className="w-5 h-5"></i> {label}
+        <Icon name={icon} className="w-5 h-5" /> {label}
       </button>
     );
   };
@@ -47,12 +48,12 @@ const Sidebar = ({ currentView, onViewChange, user, onLogout, theme, currency, o
             <div className="text-xs text-slate-400 truncate">{user?.email ? 'Signed in' : 'Guest'}</div>
           </div>
           <button onClick={onLogout} title="Log out" aria-label="Log out" className="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition shrink-0">
-            <i data-lucide="log-out" className="w-5 h-5"></i>
+            <Icon name="log-out" className="w-5 h-5" />
           </button>
         </div>
         
         <label className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">
-          <i data-lucide="globe" className="w-5 h-5 text-brand-500 shrink-0"></i>
+          <Icon name="globe" className="w-5 h-5 text-brand-500 shrink-0" />
           <span className="text-slate-500 dark:text-slate-400 shrink-0">Currency</span>
           <select 
             value={currency} 
@@ -70,7 +71,7 @@ const Sidebar = ({ currentView, onViewChange, user, onLogout, theme, currency, o
         
         <button onClick={onThemeToggle} className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition text-sm font-semibold">
           <span className="flex items-center gap-2">
-            <i data-lucide={theme === 'dark' ? 'moon' : 'sun'} className="w-5 h-5"></i> 
+            <Icon name={theme === 'dark' ? 'moon' : 'sun'} className="w-5 h-5" /> 
             <span>{theme === 'dark' ? 'Dark Mode' : 'Light Mode'}</span>
           </span>
           <span className="w-10 h-5 rounded-full bg-slate-300 dark:bg-brand-600 relative transition">
@@ -79,7 +80,7 @@ const Sidebar = ({ currentView, onViewChange, user, onLogout, theme, currency, o
         </button>
         
         <button onClick={onReset} className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-red-300 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 transition text-sm font-semibold">
-          <i data-lucide="rotate-ccw" className="w-4 h-4"></i> Reset Progress
+          <Icon name="rotate-ccw" className="w-4 h-4" /> Reset Progress
         </button>
       </div>
     </aside>

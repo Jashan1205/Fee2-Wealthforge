@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import Icon from './components/Icon';
 
 const Landing = ({ onLogin }) => {
   const [modalOpen, setModalOpen] = useState(false);
@@ -29,10 +30,6 @@ const Landing = ({ onLogin }) => {
     }, { threshold: 0.12 });
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
     
-    // Lucide Icons
-    if (window.lucide) {
-      window.lucide.createIcons();
-    }
   });
 
   // Canvas Graph Background
@@ -361,22 +358,22 @@ const Landing = ({ onLogin }) => {
 
           <div className="animate-fade-up [animation-delay:.24s] flex flex-col sm:flex-row items-center gap-4 mt-10">
             <button onClick={() => openModal('signup')} className="group flex items-center gap-2 px-7 py-4 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 text-white font-bold text-lg shadow-xl shadow-brand-500/30 hover:brightness-110 transition">
-              <i data-lucide="rocket" className="w-5 h-5"></i> Start free
-              <i data-lucide="arrow-right" className="w-5 h-5 group-hover:translate-x-1 transition"></i>
+              <Icon name="rocket" className="w-5 h-5" /> Start free
+              <Icon name="arrow-right" className="w-5 h-5 group-hover:translate-x-1 transition" />
             </button>
             <button onClick={() => openModal('login')} className="flex items-center gap-2 px-7 py-4 rounded-2xl bg-white/10 glass border border-white/15 text-white font-bold text-lg hover:bg-white/20 transition">
-              <i data-lucide="log-in" className="w-5 h-5"></i> I have an account
+              <Icon name="log-in" className="w-5 h-5" /> I have an account
             </button>
           </div>
 
           <div className="animate-fade-up [animation-delay:.32s] flex flex-wrap items-center justify-center gap-x-8 gap-y-3 mt-12 text-sm text-slate-400">
-            <span className="flex items-center gap-2"><i data-lucide="check-circle-2" className="w-4 h-4 text-brand-400"></i> No credit card</span>
-            <span className="flex items-center gap-2"><i data-lucide="shield" className="w-4 h-4 text-brand-400"></i> Runs in your browser</span>
-            <span className="flex items-center gap-2"><i data-lucide="globe" className="w-4 h-4 text-brand-400"></i> 6 built-in simulators</span>
+            <span className="flex items-center gap-2"><Icon name="check-circle-2" className="w-4 h-4 text-brand-400" /> No credit card</span>
+            <span className="flex items-center gap-2"><Icon name="shield" className="w-4 h-4 text-brand-400" /> Runs in your browser</span>
+            <span className="flex items-center gap-2"><Icon name="globe" className="w-4 h-4 text-brand-400" /> 6 built-in simulators</span>
           </div>
 
           <a href="#features" className="animate-float mt-16 text-slate-400 hover:text-white transition" aria-label="Scroll down">
-            <i data-lucide="chevrons-down" className="w-7 h-7"></i>
+            <Icon name="chevrons-down" className="w-7 h-7" />
           </a>
         </section>
 
@@ -395,7 +392,7 @@ const Landing = ({ onLogin }) => {
             <div className="w-full md:w-1/3 flex justify-center">
               <div className="w-48 h-48 rounded-full bg-gradient-to-br from-brand-500/20 to-brand-700/20 border border-brand-500/30 flex items-center justify-center relative">
                  <div className="absolute inset-0 bg-brand-400/20 blur-2xl rounded-full"></div>
-                 <i data-lucide="book-open" className="w-20 h-20 text-brand-300 relative z-10"></i>
+                 <Icon name="book-open" className="w-20 h-20 text-brand-300 relative z-10" />
               </div>
             </div>
           </div>
@@ -433,7 +430,7 @@ const Landing = ({ onLogin }) => {
             {features.map((f, i) => (
               <div key={i} className="reveal group rounded-3xl p-7 bg-white/5 glass border border-white/10 hover:border-brand-400/40 hover:bg-white/[.07] transition">
                 <div className="w-12 h-12 rounded-2xl bg-brand-500/15 border border-brand-400/25 flex items-center justify-center text-brand-300 group-hover:scale-110 transition">
-                  <i data-lucide={f.icon} className="w-6 h-6"></i>
+                  <Icon name={f.icon} className="w-6 h-6" />
                 </div>
                 <h3 className="font-bold text-lg mt-5">{f.title}</h3>
                 <p className="text-slate-400 text-sm mt-2 leading-relaxed">{f.desc}</p>
@@ -475,7 +472,7 @@ const Landing = ({ onLogin }) => {
               <h2 className="text-3xl sm:text-4xl font-black tracking-tight">Your starting capital is on us.</h2>
               <p className="text-brand-100 mt-4 text-lg max-w-xl mx-auto">Start building real financial intuition today — completely free, completely risk-free.</p>
               <button onClick={() => openModal('signup')} className="mt-8 inline-flex items-center gap-2 px-8 py-4 rounded-2xl bg-white text-brand-700 font-bold text-lg hover:bg-brand-50 transition shadow-xl">
-                <i data-lucide="rocket" className="w-5 h-5"></i> Get started free
+                <Icon name="rocket" className="w-5 h-5" /> Get started free
               </button>
             </div>
           </div>
@@ -497,7 +494,7 @@ const Landing = ({ onLogin }) => {
       <div className={`fixed inset-0 z-[80] items-center justify-center p-4 bg-black/70 glass ${modalOpen ? 'flex' : 'hidden'}`} onClick={(e) => { if (e.target.classList.contains('fixed')) closeModal(); }}>
         <div className="relative bg-slate-900/95 glass rounded-3xl max-w-md w-full p-8 shadow-2xl border border-white/10 animate-pop-in">
           <button onClick={closeModal} title="Close" aria-label="Close" className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
-            <i data-lucide="x" className="w-5 h-5"></i>
+            <Icon name="x" className="w-5 h-5" />
           </button>
 
           <div className="flex items-center gap-3 mb-1">
@@ -513,7 +510,7 @@ const Landing = ({ onLogin }) => {
             <div className={mode === 'signup' ? 'block' : 'hidden'}>
               <label className="block text-sm font-semibold text-slate-300 mb-1.5">Name</label>
               <div className="relative">
-                <i data-lucide="user" className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                <Icon name="user" className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
                 <input ref={nameRef} type="text" autoComplete="name" placeholder="Jane Investor"
                   value={name} onChange={(e) => setName(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-100 placeholder-slate-500 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 transition" />
@@ -523,7 +520,7 @@ const Landing = ({ onLogin }) => {
             <div>
               <label className="block text-sm font-semibold text-slate-300 mb-1.5">Email</label>
               <div className="relative">
-                <i data-lucide="mail" className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                <Icon name="mail" className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
                 <input ref={emailRef} type="email" autoComplete="email" placeholder="you@example.com"
                   value={email} onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-100 placeholder-slate-500 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 transition" />
@@ -533,23 +530,23 @@ const Landing = ({ onLogin }) => {
             <div>
               <label className="block text-sm font-semibold text-slate-300 mb-1.5">Password</label>
               <div className="relative">
-                <i data-lucide="lock" className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                <Icon name="lock" className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
                 <input type={showPassword ? 'text' : 'password'} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder="••••••••"
                   value={password} onChange={(e) => setPassword(e.target.value)}
                   className="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-100 placeholder-slate-500 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 transition" />
                 <button type="button" onClick={() => setShowPassword(!showPassword)} title="Show password" aria-label="Show password"
                   className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-300 transition">
-                  <i data-lucide={showPassword ? 'eye-off' : 'eye'} className="w-4 h-4"></i>
+                  <Icon name={showPassword ? 'eye-off' : 'eye'} className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {error && <p className="text-sm text-red-400 flex items-center gap-1.5"><i data-lucide="alert-circle" className="w-4 h-4"></i> {error}</p>}
+            {error && <p className="text-sm text-red-400 flex items-center gap-1.5"><Icon name="alert-circle" className="w-4 h-4" /> {error}</p>}
 
             <button type="submit"
               className="w-full py-3.5 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white font-bold shadow-lg shadow-brand-500/30 hover:brightness-110 transition flex items-center justify-center gap-2">
               <span>{mode === 'signup' ? 'Create account' : 'Log in'}</span>
-              <i data-lucide="arrow-right" className="w-4 h-4"></i>
+              <Icon name="arrow-right" className="w-4 h-4" />
             </button>
           </form>
 

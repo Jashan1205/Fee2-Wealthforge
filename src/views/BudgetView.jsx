@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from '../components/Icon';
 import Rich from '../components/Rich';
 import BaseChart from '../components/BaseChart';
 import { INCOME_FIELDS, EXPENSE_FIELDS, budgetTotals, formatCurrency, formatCurrencyK, clamp } from '../utils';
@@ -81,7 +82,7 @@ const BudgetView = ({ appState, rates, updateState }) => {
       </div>
 
       <div className={`mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-br ${insightClass} text-white shadow-lg flex items-start gap-4 animate-fade-in`}>
-        <div className="p-2.5 bg-white/20 rounded-xl shrink-0"><i data-lucide={insightIcon} className="w-6 h-6"></i></div>
+        <div className="p-2.5 bg-white/20 rounded-xl shrink-0"><Icon name={insightIcon} className="w-6 h-6" /></div>
         <div>
           <h3 className="font-bold text-lg mb-1">Insights &amp; Strategy</h3>
           <p className="text-white/90 leading-relaxed text-sm sm:text-base"><Rich text={insightText} /></p>
@@ -91,7 +92,7 @@ const BudgetView = ({ appState, rates, updateState }) => {
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-6">
         <div className="xl:col-span-3 space-y-6">
           <div className="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-            <h3 className="font-bold text-lg mb-4 flex items-center gap-2"><i data-lucide="arrow-down-to-line" className="w-5 h-5 text-emerald-500"></i> Income</h3>
+            <h3 className="font-bold text-lg mb-4 flex items-center gap-2"><Icon name="arrow-down-to-line" className="w-5 h-5 text-emerald-500" /> Income</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               {INCOME_FIELDS.map(f => (
                 <div key={f.key}>
@@ -111,7 +112,7 @@ const BudgetView = ({ appState, rates, updateState }) => {
           </div>
           
           <div className="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-            <h3 className="font-bold text-lg mb-4 flex items-center gap-2"><i data-lucide="arrow-up-from-line" className="w-5 h-5 text-red-500"></i> Monthly Expenses</h3>
+            <h3 className="font-bold text-lg mb-4 flex items-center gap-2"><Icon name="arrow-up-from-line" className="w-5 h-5 text-red-500" /> Monthly Expenses</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               {EXPENSE_FIELDS.map(f => (
                 <div key={f.key}>
@@ -180,7 +181,7 @@ const BudgetView = ({ appState, rates, updateState }) => {
 
       <div className="mt-6 rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-1 flex flex-col justify-center">
-          <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><i data-lucide="rocket" className="w-5 h-5 text-brand-500"></i> The Power of Surplus</h3>
+          <h3 className="font-bold text-lg mb-2 flex items-center gap-2"><Icon name="rocket" className="w-5 h-5 text-brand-500" /> The Power of Surplus</h3>
           <p className="text-slate-500 text-sm leading-relaxed mb-4">
             {t.savings <= 0 ? 
               `With no monthly surplus there's nothing to invest yet. Free up some cash flow above to see this grow.` :

@@ -1,4 +1,5 @@
 import React from 'react';
+import Icon from './Icon';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -19,7 +20,7 @@ class ErrorBoundary extends React.Component {
       return (
         <div className="flex flex-col items-center justify-center p-12 text-center h-full">
           <div className="w-16 h-16 rounded-2xl bg-red-100 dark:bg-red-950/60 flex items-center justify-center text-red-500 mb-6">
-            <i data-lucide="alert-triangle" className="w-8 h-8"></i>
+            <Icon name="alert-triangle" className="w-8 h-8" />
           </div>
           <h2 className="text-2xl font-bold mb-2">Something went wrong</h2>
           <p className="text-slate-500 dark:text-slate-400 max-w-md mb-8">
