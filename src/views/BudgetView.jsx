@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useApp } from '../context/appContext';
 import Icon from '../components/Icon';
 import Rich from '../components/Rich';
@@ -6,6 +6,9 @@ import MoneyInput from '../components/MoneyInput';
 import TransactionList from '../components/TransactionList';
 import BaseChart from '../components/BaseChart';
 import { INCOME_FIELDS, EXPENSE_FIELDS, budgetTotals, formatCurrency, formatCurrencyK, clamp } from '../utils';
+
+const r = 0.07 / 12; // assumed annual return of 7%
+const years = [0, 5, 10, 20, 30];
 
 const BudgetView = () => {
   const { appState, rates, updateState } = useApp();
@@ -31,25 +34,23 @@ const BudgetView = () => {
   const gridColor = appState.theme === 'dark' ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.15)';
   const tickColor = appState.theme === 'dark' ? '#94a3b8' : '#64748b';
 
-  const doughnutData = { labels: ['Needs', 'Wants', 'Savings'], datasets: [{ data: [t.needs, t.wants, Math.max(0, t.savings)], backgroundColor: ['#2dd4bf', '#a3e635', '#22c55e'], borderWidth: 0, hoverOffset: 8 }] };
-  const doughnutOptions = { responsive: true, maintainAspectRatio: false, cutout: '68%',
+  const doughnutData = useMemo(() => ({ labels: ['Needs', 'Wants', 'Savings'], datasets: [{ data: [t.needs, t.wants, Math.max(0, t.savings)], backgroundColor: ['#2dd4bf', '#a3e635', '#22c55e'], borderWidth: 0, hoverOffset: 8 }] }), [t.needs, t.wants, t.savings]);
+  const doughnutOptions = useMemo(() => ({ responsive: true, maintainAspectRatio: false, cutout: '68%',
     plugins: { legend: { position: 'bottom', labels: { color: tickColor, usePointStyle: true, boxWidth: 8, padding: 14 } },
-      tooltip: { callbacks: { label: (c) => c.label + ': ' + formatCurrency(c.parsed, curCode, rates) } } } };
+      tooltip: { callbacks: { label: (c) => c.label + ': ' + formatCurrency(c.parsed, curCode, rates) } } } }), [tickColor, curCode, rates]);
 
   const monthly = Math.max(0, t.savings);
-  const r = 0.07 / 12;
-  const years = [0, 5, 10, 20, 30];
-  const projDataArray = years.map(y => {
+  const projDataArray = useMemo(() => years.map(y => {
     const n = y * 12;
     if (monthly === 0 || n === 0) return monthly * n;
     return monthly * ((Math.pow(1 + r, n) - 1) / r);
-  });
+  }), [monthly]);
 
-  const projData = { labels: years.map(y => y + 'y'), datasets: [{ label: 'Projected', data: projDataArray, backgroundColor: '#10b981', borderRadius: 6, maxBarThickness: 46 }] };
-  const projOptions = { responsive: true, maintainAspectRatio: false,
+  const projData = useMemo(() => ({ labels: years.map(y => y + 'y'), datasets: [{ label: 'Projected', data: projDataArray, backgroundColor: '#10b981', borderRadius: 6, maxBarThickness: 46 }] }), [projDataArray]);
+  const projOptions = useMemo(() => ({ responsive: true, maintainAspectRatio: false,
     plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => formatCurrency(c.parsed.y, curCode, rates) } } },
     scales: { x: { grid: { display: false }, ticks: { color: tickColor } },
-      y: { grid: { color: gridColor }, ticks: { color: tickColor, callback: (v) => formatCurrencyK(v, curCode, rates) } } } };
+      y: { grid: { color: gridColor }, ticks: { color: tickColor, callback: (v) => formatCurrencyK(v, curCode, rates) } } } }), [gridColor, tickColor, curCode, rates]);
 
   const base = t.income || 1;
   const actual = { Needs: (t.needs / base) * 100, Wants: (t.wants / base) * 100, Savings: (Math.max(0, t.savings) / base) * 100 };

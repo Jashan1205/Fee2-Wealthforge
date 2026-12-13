@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useApp } from '../context/appContext';
 import Icon from '../components/Icon';
 import Rich from '../components/Rich';
@@ -29,34 +29,35 @@ const DebtView = () => {
   };
 
   const d = appState.debt;
-  const base = projectDebt(d.balance, d.apr, d.payment);
-  const fast = projectDebt(d.balance, d.apr, d.payment + d.extra);
+  const base = useMemo(() => projectDebt(d.balance, d.apr, d.payment), [d.balance, d.apr, d.payment]);
+  const fast = useMemo(() => projectDebt(d.balance, d.apr, d.payment + d.extra), [d.balance, d.apr, d.payment, d.extra]);
 
   const gridColor = appState.theme === 'dark' ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.15)';
   const tickColor = appState.theme === 'dark' ? '#94a3b8' : '#64748b';
 
-  const maxMonths = Math.max(base.feasible ? base.months : 0, fast.feasible ? fast.months : 0);
-  const pts = Math.max(1, Math.min(maxMonths, 80));
-  const sample = [];
-  if (maxMonths > 0) {
-    for (let i = 0; i <= pts; i++) sample.push(Math.round((i / pts) * maxMonths));
-  }
-
-  const chartData = {
+  const chartData = useMemo(() => {
+    const maxMonths = Math.max(base.feasible ? base.months : 0, fast.feasible ? fast.months : 0);
+    const pts = Math.max(1, Math.min(maxMonths, 80));
+    const sample = [];
+    if (maxMonths > 0) {
+      for (let i = 0; i <= pts; i++) sample.push(Math.round((i / pts) * maxMonths));
+    }
+    return {
     labels: sample, 
     datasets: [
       { label: 'Minimum payment', data: sample.map(m => base.feasible ? (m < base.series.length ? base.series[m].bal : 0) : null), borderColor: '#ef4444', backgroundColor: 'transparent', borderWidth: 2.5, borderDash: [6, 4], fill: false, tension: 0.2, pointRadius: 0, spanGaps: true },
       { label: 'With extra', data: sample.map(m => fast.feasible && m < fast.series.length ? fast.series[m].bal : 0), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.15)', borderWidth: 3, fill: true, tension: 0.2, pointRadius: 0 },
     ]
-  };
+    };
+  }, [base, fast]);
 
-  const chartOptions = {
+  const chartOptions = useMemo(() => ({
     responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
     plugins: { legend: { labels: { color: tickColor, usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
       tooltip: { callbacks: { title: (items) => 'Month ' + items[0].label, label: (c) => c.parsed.y == null ? null : c.dataset.label + ': ' + formatCurrency(c.parsed.y, curCode, rates) } } },
     scales: { x: { grid: { color: gridColor }, ticks: { color: tickColor, maxTicksLimit: 12 } },
       y: { grid: { color: gridColor }, ticks: { color: tickColor, callback: (v) => formatCurrencyK(v, curCode, rates) } } },
-  };
+  }), [gridColor, tickColor, curCode, rates]);
 
   let insightIcon = 'lightbulb', insightClass = 'from-brand-500 to-brand-600', insightText = '';
   const saved = base.feasible ? Math.max(0, base.interest - fast.interest) : 0;

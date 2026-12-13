@@ -61,6 +61,22 @@ const TransactionForm = ({ initial, onSave, onCancel }) => {
   );
 };
 
+// Memoized: rows only re-render when their own transaction (or the currency) changes.
+const TransactionRow = React.memo(({ t, cur, rates, onEdit, onDelete }) => (
+  <li className="flex items-center gap-3 py-3">
+    <div className="min-w-0 flex-1">
+      <div className="font-semibold truncate">{t.label}</div>
+      <div className="text-xs text-slate-400">{t.date} · {t.category}</div>
+    </div>
+    <div className={`font-bold ${t.type === 'income' ? 'text-emerald-500' : 'text-red-500'}`}>
+      {t.type === 'income' ? '+' : '−'}{formatCurrency(t.amount, cur, rates)}
+    </div>
+    <button onClick={() => onEdit(t)} aria-label={`Edit ${t.label}`} className="p-2 rounded-lg text-slate-400 hover:text-brand-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition"><Icon name="pencil" className="w-4 h-4" /></button>
+    <button onClick={() => onDelete(t)} aria-label={`Delete ${t.label}`} className="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition"><Icon name="trash-2" className="w-4 h-4" /></button>
+  </li>
+));
+TransactionRow.displayName = 'TransactionRow';
+
 const TransactionList = () => {
   const { appState, rates, updateState } = useApp();
   const cur = appState.currency;
@@ -138,17 +154,7 @@ const TransactionList = () => {
       ) : (
         <ul className="divide-y divide-slate-100 dark:divide-slate-800">
           {view.items.map(t => (
-            <li key={t.id} className="flex items-center gap-3 py-3">
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold truncate">{t.label}</div>
-                <div className="text-xs text-slate-400">{t.date} · {t.category}</div>
-              </div>
-              <div className={`font-bold ${t.type === 'income' ? 'text-emerald-500' : 'text-red-500'}`}>
-                {t.type === 'income' ? '+' : '−'}{formatCurrency(t.amount, cur, rates)}
-              </div>
-              <button onClick={() => setEditing(t)} aria-label={`Edit ${t.label}`} className="p-2 rounded-lg text-slate-400 hover:text-brand-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition"><Icon name="pencil" className="w-4 h-4" /></button>
-              <button onClick={() => setDeleting(t)} aria-label={`Delete ${t.label}`} className="p-2 rounded-lg text-slate-400 hover:text-red-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition"><Icon name="trash-2" className="w-4 h-4" /></button>
-            </li>
+            <TransactionRow key={t.id} t={t} cur={cur} rates={rates} onEdit={setEditing} onDelete={setDeleting} />
           ))}
         </ul>
       )}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useApp } from '../context/appContext';
 import Icon from '../components/Icon';
 import { Link } from 'react-router-dom';
@@ -146,7 +146,7 @@ const InvestView = () => {
   const tickColor = appState.theme === 'dark' ? '#94a3b8' : '#64748b';
   const h = inv.history;
 
-  const chartData = {
+  const chartData = useMemo(() => ({
     labels: h.map(p => 'M' + p.month), 
     datasets: [
       { label: 'Total Portfolio', data: h.map(p => p.total), borderColor: '#34d399', backgroundColor: 'rgba(52,211,153,0.12)', borderWidth: 3, fill: true, tension: 0.35, pointRadius: 0 },
@@ -156,9 +156,9 @@ const InvestView = () => {
         borderColor: a.color, borderWidth: 1.5, fill: false, tension: 0.35, pointRadius: 0, hidden: true 
       }))
     ]
-  };
+  }), [h]);
 
-  const chartOptions = {
+  const chartOptions = useMemo(() => ({
     responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
     plugins: { legend: { labels: { color: tickColor, usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
       tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + formatCurrency(c.parsed.y, curCode, rates) } } },
@@ -166,7 +166,7 @@ const InvestView = () => {
       x: { grid: { color: gridColor }, ticks: { color: tickColor, maxTicksLimit: 12 } },
       y: { grid: { color: gridColor }, ticks: { color: tickColor, callback: (v) => formatCurrencyK(v, curCode, rates) } },
     },
-  };
+  }), [gridColor, tickColor, curCode, rates]);
 
   const held = ASSETS.filter(a => inv.values && inv.values[a.key] > 1).length;
   let insightIcon = 'lightbulb', insightClass = 'from-brand-500 to-brand-600', insightText = '';

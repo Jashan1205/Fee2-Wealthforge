@@ -1,11 +1,11 @@
-import { lazy } from 'react'
+import { lazy, Suspense } from 'react'
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import { AppProvider } from './context/AppProvider'
 import useLocalStorage from './hooks/useLocalStorage'
-import Landing from './Landing'
 import MainApp from './MainApp'
 import NotFound from './views/NotFound'
 
+const Landing = lazy(() => import('./Landing'));
 const DashboardView = lazy(() => import('./views/DashboardView'));
 const InvestView = lazy(() => import('./views/InvestView'));
 const AssetDetailView = lazy(() => import('./views/AssetDetailView'));
@@ -29,6 +29,7 @@ function App() {
   };
 
   return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div>}>
     <Routes>
       <Route path="/" element={user ? <Navigate to="/app/dashboard" replace /> : <Landing onLogin={handleLogin} />} />
       <Route path="/app" element={user ? <AppProvider><MainApp user={user} onLogout={handleLogout} /></AppProvider> : <Navigate to="/" replace />}>
@@ -44,6 +45,7 @@ function App() {
       </Route>
       <Route path="*" element={<NotFound />} />
     </Routes>
+    </Suspense>
   );
 }
 

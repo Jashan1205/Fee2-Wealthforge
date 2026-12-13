@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useApp } from '../context/appContext';
 import Icon from '../components/Icon';
 import Rich from '../components/Rich';
@@ -23,10 +23,10 @@ const TaxView = () => {
 
   const tickColor = appState.theme === 'dark' ? '#94a3b8' : '#64748b';
 
-  const chartData = { labels: ['Take-Home', 'Tax', 'Deductions'], datasets: [{ data: [r.net, r.tax, r.totalDed], backgroundColor: ['#22c55e', '#ef4444', '#a3e635'], borderWidth: 0, hoverOffset: 8 }] };
-  const chartOptions = { responsive: true, maintainAspectRatio: false, cutout: '68%',
+  const chartData = useMemo(() => ({ labels: ['Take-Home', 'Tax', 'Deductions'], datasets: [{ data: [r.net, r.tax, r.totalDed], backgroundColor: ['#22c55e', '#ef4444', '#a3e635'], borderWidth: 0, hoverOffset: 8 }] }), [r.net, r.tax, r.totalDed]);
+  const chartOptions = useMemo(() => ({ responsive: true, maintainAspectRatio: false, cutout: '68%',
     plugins: { legend: { position: 'bottom', labels: { color: tickColor, usePointStyle: true, boxWidth: 8, padding: 14 } },
-      tooltip: { callbacks: { label: (c) => c.label + ': ' + formatINR(c.parsed) } } } };
+      tooltip: { callbacks: { label: (c) => c.label + ': ' + formatINR(c.parsed) } } } }), [tickColor]);
 
   let insightIcon = 'lightbulb', insightClass = 'from-brand-500 to-brand-600', insightText = '';
   if (r.tax === 0) {

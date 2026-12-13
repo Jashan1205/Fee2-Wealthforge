@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useApp } from '../context/appContext';
 import Icon from '../components/Icon';
 import Rich from '../components/Rich';
@@ -39,34 +39,29 @@ const GrowView = () => {
     updateState(prev => ({ goal: { ...prev.goal, [key]: parseFloat(val) || 0 } }));
   };
 
-  const a = projectGrowth(appState.grow.a);
+  const a = useMemo(() => projectGrowth(appState.grow.a), [appState.grow.a]);
   const compare = appState.grow.compare;
-  const b = compare ? projectGrowth(appState.grow.b) : null;
+  const b = useMemo(() => (compare ? projectGrowth(appState.grow.b) : null), [compare, appState.grow.b]);
 
   const gridColor = appState.theme === 'dark' ? 'rgba(148,163,184,0.12)' : 'rgba(100,116,139,0.15)';
   const tickColor = appState.theme === 'dark' ? '#94a3b8' : '#64748b';
 
-  let labels = a.series.map(p => 'Yr ' + p.year);
-  if (compare && b && b.series.length > a.series.length) {
-    labels = b.series.map(p => 'Yr ' + p.year);
-  }
-
-  const chartData = { 
-    labels, 
+  const chartData = useMemo(() => ({ 
+    labels: (compare && b && b.series.length > a.series.length ? b : a).series.map(p => 'Yr ' + p.year), 
     datasets: [
       { label: 'Total (A)', data: a.series.map(p => p.bal), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.18)', borderWidth: 3, fill: true, tension: 0.3, pointRadius: 0 },
       { label: 'Contributions (A)', data: a.series.map(p => p.contrib), borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.22)', borderWidth: 2, fill: true, tension: 0.3, pointRadius: 0 },
       { label: 'Total (B)', data: compare ? b.series.map(p => p.bal) : [], borderColor: '#f59e0b', backgroundColor: 'transparent', borderWidth: 2.5, borderDash: [6, 4], fill: false, tension: 0.3, pointRadius: 0, hidden: !compare },
     ]
-  };
+  }), [a, b, compare]);
 
-  const chartOptions = {
+  const chartOptions = useMemo(() => ({
     responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
     plugins: { legend: { labels: { color: tickColor, usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
       tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + formatCurrency(c.parsed.y, curCode, rates) } } },
     scales: { x: { grid: { color: gridColor }, ticks: { color: tickColor } },
       y: { grid: { color: gridColor }, ticks: { color: tickColor, callback: (v) => formatCurrencyK(v, curCode, rates) } } },
-  };
+  }), [gridColor, tickColor, curCode, rates]);
 
   let insightIcon = 'lightbulb', insightClass = 'from-brand-500 to-brand-600', insightText = '';
   const pctInterest = a.final > 0 ? (a.interest / a.final) * 100 : 0;

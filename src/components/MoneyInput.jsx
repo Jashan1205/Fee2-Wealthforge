@@ -46,4 +46,4 @@ const MoneyInput = ({ label, value, onValid, symbol = '', tag, tagClass = '', mi
   );
 };
 
-export default MoneyInput;
+export default React.memo(MoneyInput);

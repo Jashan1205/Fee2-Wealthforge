@@ -38,4 +38,4 @@ const BaseChart = ({ type = 'line', data, options, className = 'w-full h-full' }
   return <canvas ref={canvasRef} className={className}></canvas>;
 };
 
-export default BaseChart;
+export default React.memo(BaseChart);
