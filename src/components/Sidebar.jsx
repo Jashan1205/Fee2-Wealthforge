@@ -3,6 +3,11 @@ import { NavLink } from 'react-router-dom';
 import Icon from './Icon';
 import { CURRENCIES } from '../utils';
 
+const ratesAge = (ts) => {
+  const m = Math.floor((Date.now() - ts) / 60000);
+  return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.floor(m / 60)} h ago`;
+};
+
 const NavItem = ({ view, icon, label }) => (
   <NavLink
     to={'/app/' + view}
@@ -12,7 +17,7 @@ const NavItem = ({ view, icon, label }) => (
   </NavLink>
 );
 
-const Sidebar = ({ user, onLogout, theme, currency, onThemeToggle, onCurrencyChange, onReset, isOpen }) => {
+const Sidebar = ({ user, onLogout, theme, currency, onThemeToggle, onCurrencyChange, onReset, isOpen, ratesInfo }) => {
   return (
     <aside className={`fixed lg:sticky top-0 z-50 lg:z-10 h-screen w-72 shrink-0 ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'} transition-transform duration-300 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col`}>
       <div className="hidden lg:flex items-center gap-3 px-6 h-20 border-b border-slate-200 dark:border-slate-800">
@@ -50,6 +55,14 @@ const Sidebar = ({ user, onLogout, theme, currency, onThemeToggle, onCurrencyCha
           </button>
         </div>
         
+        <div role="status" className="px-1 text-xs text-slate-400">
+          {ratesInfo.status === 'loading' && 'Updating exchange rates…'}
+          {ratesInfo.status === 'success' && ratesInfo.updatedAt && `Rates updated ${ratesAge(ratesInfo.updatedAt)}`}
+          {ratesInfo.status === 'error' && (
+            <span className="text-amber-500">Offline rates in use. <button onClick={ratesInfo.retry} className="underline font-semibold">Retry</button></span>
+          )}
+        </div>
+
         <label className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">
           <Icon name="globe" className="w-5 h-5 text-brand-500 shrink-0" />
           <span className="text-slate-500 dark:text-slate-400 shrink-0">Currency</span>

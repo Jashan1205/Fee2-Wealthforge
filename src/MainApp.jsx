@@ -9,7 +9,7 @@ import ConfirmModal from './components/ConfirmModal';
 import { useApp } from './context/appContext';
 
 const MainApp = ({ user, onLogout }) => {
-  const { appState, updateState, reset } = useApp();
+  const { appState, updateState, reset, ratesInfo } = useApp();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
@@ -44,6 +44,7 @@ const MainApp = ({ user, onLogout }) => {
         currency={appState.currency}
         onThemeToggle={() => updateState(s => ({ theme: s.theme === 'dark' ? 'light' : 'dark' }))}
         onCurrencyChange={(c) => updateState({ currency: c })}
+        ratesInfo={ratesInfo}
         onReset={() => setConfirmResetOpen(true)}
         isOpen={sidebarOpen}
       />
