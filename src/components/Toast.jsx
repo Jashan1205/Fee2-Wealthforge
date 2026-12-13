@@ -1,11 +1,6 @@
 import React, { useEffect, useState } from 'react';
+import { toastEvent } from './toastEvent';
 import Icon from './Icon';
-
-export const toastEvent = new EventTarget();
-
-export const toast = (message, type = 'error') => {
-  toastEvent.dispatchEvent(new CustomEvent('toast', { detail: { message, type } }));
-};
 
 const Toast = () => {
   const [toasts, setToasts] = useState([]);

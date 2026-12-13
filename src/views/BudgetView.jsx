@@ -3,6 +3,7 @@ import { useApp } from '../context/appContext';
 import Icon from '../components/Icon';
 import Rich from '../components/Rich';
 import MoneyInput from '../components/MoneyInput';
+import TransactionList from '../components/TransactionList';
 import BaseChart from '../components/BaseChart';
 import { INCOME_FIELDS, EXPENSE_FIELDS, budgetTotals, formatCurrency, formatCurrencyK, clamp } from '../utils';
 
@@ -171,6 +172,8 @@ const BudgetView = () => {
         </div>
         <div className="xl:col-span-2 h-48"><BaseChart type="bar" data={projData} options={projOptions} /></div>
       </div>
+
+      <TransactionList />
     </section>
   );
 };

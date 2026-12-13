@@ -25,6 +25,7 @@ export function defaultState() {
     },
     goal: { target: 50000, years: 5, current: 2000, rate: 6 },
     debt: { balance: 15000, apr: 19, payment: 400, extra: 100 },
+    transactions: [],
     introDismissed: false,
     tourSeen: false,
   };

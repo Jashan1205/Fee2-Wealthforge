@@ -5,7 +5,7 @@ import {
   GitCompare, Globe, GraduationCap, HeartPulse, Info, Landmark, LayoutDashboard, Lightbulb, Lock,
   LogIn, LogOut, Mail, Menu, Moon, Newspaper, PartyPopper, Pause, PiggyBank, Play, PlayCircle,
   Receipt, Rocket, RotateCcw, Scissors, Shield, ShieldCheck, SkipForward, Sprout, Sun, Target,
-  TrendingDown, TrendingUp, User, Wallet, X, Zap,
+  TrendingDown, TrendingUp, User, Wallet, X, Zap, Pencil, Plus, Search, Trash2,
 } from 'lucide-react';
 
 // Names match the old lucide kebab-case strings, so call sites only swap the tag.
@@ -21,7 +21,7 @@ const ICONS = {
   play: Play, 'play-circle': PlayCircle, receipt: Receipt, rocket: Rocket, 'rotate-ccw': RotateCcw,
   scissors: Scissors, shield: Shield, 'shield-check': ShieldCheck, 'skip-forward': SkipForward,
   sprout: Sprout, sun: Sun, target: Target, 'trending-down': TrendingDown, 'trending-up': TrendingUp,
-  user: User, wallet: Wallet, x: X, zap: Zap,
+  user: User, wallet: Wallet, x: X, zap: Zap, pencil: Pencil, plus: Plus, search: Search, 'trash-2': Trash2,
 };
 
 const Icon = ({ name, className }) => {

@@ -4,7 +4,7 @@ import Icon from '../components/Icon';
 import { Link } from 'react-router-dom';
 import Rich from '../components/Rich';
 import BaseChart from '../components/BaseChart';
-import { toast } from '../components/Toast';
+import { toast } from '../components/toastEvent';
 import ConfirmModal from '../components/ConfirmModal';
 import { ASSETS, formatCurrency, formatCurrencyK } from '../utils';
 
