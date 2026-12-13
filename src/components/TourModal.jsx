@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import useDialog from '../hooks/useDialog';
 import Icon from './Icon';
 
 const TOUR_STEPS = [
@@ -10,22 +11,14 @@ const TOUR_STEPS = [
 
 const TourModal = ({ isOpen, onClose }) => {
   const [step, setStep] = useState(0);
+  const dialogRef = useDialog(isOpen, onClose);
 
   useEffect(() => {
     if (isOpen) {
       setStep(0);
       document.body.style.overflow = 'hidden';
       
-      const handleKeyDown = (e) => {
-        if (e.key === 'Escape') {
-          onClose();
-        }
-      };
-      window.addEventListener('keydown', handleKeyDown);
-      return () => {
-        document.body.style.overflow = '';
-        window.removeEventListener('keydown', handleKeyDown);
-      };
+      return () => { document.body.style.overflow = ''; };
     } else {
       document.body.style.overflow = '';
     }
@@ -46,7 +39,7 @@ const TourModal = ({ isOpen, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl overflow-hidden animate-slide-up relative">
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="tour-title" className="w-full max-w-lg bg-white dark:bg-slate-900 rounded-3xl shadow-2xl overflow-hidden animate-slide-up relative">
         <div className="p-6 sm:p-8">
           <div className="flex items-center justify-between mb-6">
             <span className="text-xs font-bold uppercase tracking-wider text-brand-500">Step {step + 1} / {TOUR_STEPS.length}</span>
@@ -57,7 +50,7 @@ const TourModal = ({ isOpen, onClose }) => {
             <Icon name={current.icon} className="w-8 h-8" />
           </div>
           
-          <h3 className="text-2xl font-extrabold mb-3">{current.title}</h3>
+          <h3 id="tour-title" className="text-2xl font-extrabold mb-3">{current.title}</h3>
           <p className="text-slate-500 dark:text-slate-400 leading-relaxed mb-8">{current.desc}</p>
           
           <div className="flex items-center justify-between">

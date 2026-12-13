@@ -96,19 +96,19 @@ const DebtView = () => {
           <div className="space-y-5">
             <div>
               <div className="flex justify-between mb-1 text-sm font-semibold"><span>Balance owed</span><span>{formatCurrency(d.balance, curCode, rates)}</span></div>
-              <input type="range" min="500" max="100000" step="500" value={d.balance} onChange={(e) => handleDebtChange('balance', e.target.value)} className="w-full" />
+              <input type="range" aria-label="Loan balance" min="500" max="100000" step="500" value={d.balance} onChange={(e) => handleDebtChange('balance', e.target.value)} className="w-full" />
             </div>
             <div>
               <div className="flex justify-between mb-1 text-sm font-semibold"><span>Interest rate (APR)</span><span>{d.apr.toFixed(1)}%</span></div>
-              <input type="range" min="0" max="36" step="0.5" value={d.apr} onChange={(e) => handleDebtChange('apr', e.target.value)} className="w-full" />
+              <input type="range" aria-label="Interest rate (APR)" min="0" max="36" step="0.5" value={d.apr} onChange={(e) => handleDebtChange('apr', e.target.value)} className="w-full" />
             </div>
             <div>
               <div className="flex justify-between mb-1 text-sm font-semibold"><span>Monthly payment</span><span>{formatCurrency(d.payment, curCode, rates)}</span></div>
-              <input type="range" min="25" max="5000" step="25" value={d.payment} onChange={(e) => handleDebtChange('payment', e.target.value)} className="w-full" />
+              <input type="range" aria-label="Monthly payment" min="25" max="5000" step="25" value={d.payment} onChange={(e) => handleDebtChange('payment', e.target.value)} className="w-full" />
             </div>
             <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
               <div className="flex justify-between mb-1 text-sm font-semibold"><span className="text-emerald-500">Extra per month</span><span className="text-emerald-500">{formatCurrency(d.extra, curCode, rates)}</span></div>
-              <input type="range" min="0" max="2000" step="25" value={d.extra} onChange={(e) => handleDebtChange('extra', e.target.value)} className="w-full accent-emerald-500" />
+              <input type="range" aria-label="Extra payment" min="0" max="2000" step="25" value={d.extra} onChange={(e) => handleDebtChange('extra', e.target.value)} className="w-full accent-emerald-500" />
             </div>
           </div>
         </div>

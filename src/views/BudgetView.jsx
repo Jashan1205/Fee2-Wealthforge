@@ -2,6 +2,7 @@ import React from 'react';
 import { useApp } from '../context/appContext';
 import Icon from '../components/Icon';
 import Rich from '../components/Rich';
+import MoneyInput from '../components/MoneyInput';
 import BaseChart from '../components/BaseChart';
 import { INCOME_FIELDS, EXPENSE_FIELDS, budgetTotals, formatCurrency, formatCurrencyK, clamp } from '../utils';
 
@@ -74,7 +75,6 @@ const BudgetView = () => {
     return formatCurrency(0, curCode, rates).replace(/[0-9.,]/g, '').trim();
   };
   const sym = getCurrencySymbol();
-  const padClass = sym.length > 1 ? 'pl-10' : 'pl-7';
 
   return (
     <section className="view active animate-fade-in">
@@ -97,18 +97,9 @@ const BudgetView = () => {
             <h3 className="font-bold text-lg mb-4 flex items-center gap-2"><Icon name="arrow-down-to-line" className="w-5 h-5 text-emerald-500" /> Income</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               {INCOME_FIELDS.map(f => (
-                <div key={f.key}>
-                  <label className="flex items-center justify-between text-sm font-medium mb-1.5 text-slate-500 dark:text-slate-400">{f.label}</label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">{sym}</span>
-                    <input 
-                      type="number" min="0" step="50" 
-                      value={Math.round((appState.budget.income[f.key] || 0) * (rates[curCode] || 1))} 
-                      onChange={(e) => handleIncomeChange(f.key, e.target.value)}
-                      className={`w-full ${padClass} pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none font-semibold transition`} 
-                    />
-                  </div>
-                </div>
+                <MoneyInput key={f.key} label={f.label} symbol={sym}
+                  value={Math.round((appState.budget.income[f.key] || 0) * (rates[curCode] || 1))}
+                  onValid={(v) => handleIncomeChange(f.key, v)} />
               ))}
             </div>
           </div>
@@ -117,23 +108,10 @@ const BudgetView = () => {
             <h3 className="font-bold text-lg mb-4 flex items-center gap-2"><Icon name="arrow-up-from-line" className="w-5 h-5 text-red-500" /> Monthly Expenses</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               {EXPENSE_FIELDS.map(f => (
-                <div key={f.key}>
-                  <label className="flex items-center justify-between text-sm font-medium mb-1.5 text-slate-500 dark:text-slate-400">
-                    {f.label} 
-                    <span className={`text-[10px] font-bold ${f.type === 'needs' ? 'text-brand-500' : 'text-amber-500'} uppercase`}>
-                      {f.type === 'needs' ? 'Needs' : 'Wants'}
-                    </span>
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">{sym}</span>
-                    <input 
-                      type="number" min="0" step="50" 
-                      value={Math.round((appState.budget.expenses[f.key] || 0) * (rates[curCode] || 1))} 
-                      onChange={(e) => handleExpenseChange(f.key, e.target.value)}
-                      className={`w-full ${padClass} pr-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none font-semibold transition`} 
-                    />
-                  </div>
-                </div>
+                <MoneyInput key={f.key} label={f.label} symbol={sym}
+                  tag={f.type === 'needs' ? 'Needs' : 'Wants'} tagClass={f.type === 'needs' ? 'text-brand-500' : 'text-amber-500'}
+                  value={Math.round((appState.budget.expenses[f.key] || 0) * (rates[curCode] || 1))}
+                  onValid={(v) => handleExpenseChange(f.key, v)} />
               ))}
             </div>
           </div>

@@ -243,7 +243,7 @@ const InvestView = () => {
                   <span className="font-bold text-sm">{inv.alloc[a.key] || 0}%</span>
                 </div>
                 <input 
-                  type="range" min="0" max="100" step="5" 
+                  type="range" aria-label={`${a.name} allocation`} min="0" max="100" step="5" 
                   value={inv.alloc[a.key] || 0} 
                   onChange={(e) => handleAllocChange(a.key, e.target.value)} 
                   className="w-full alloc-slider" 

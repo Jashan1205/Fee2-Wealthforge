@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Icon from './components/Icon';
+import useDialog from './hooks/useDialog';
 
 const Landing = ({ onLogin }) => {
   const [modalOpen, setModalOpen] = useState(false);
@@ -9,6 +10,7 @@ const Landing = ({ onLogin }) => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const nameRef = useRef(null);
   const emailRef = useRef(null);
@@ -224,19 +226,8 @@ const Landing = ({ onLogin }) => {
     document.body.style.overflow = '';
   };
 
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && modalOpen) {
-        closeModal();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [modalOpen]);
+  useEffect(() => () => { document.body.style.overflow = ''; }, []);
+  const dialogRef = useDialog(modalOpen, closeModal);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -245,9 +236,12 @@ const Landing = ({ onLogin }) => {
     const em = email.trim();
     const pw = password;
 
-    if (mode === 'signup' && !n) return setError('Please enter your name.');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return setError('Please enter a valid email.');
-    if (pw.length < 6) return setError('Password must be at least 6 characters.');
+    const errs = {};
+    if (mode === 'signup' && !n) errs.name = 'Please enter your name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) errs.email = 'Please enter a valid email.';
+    if (pw.length < 6) errs.password = 'Password must be at least 6 characters.';
+    setFieldErrors(errs);
+    if (Object.keys(errs).length) return;
 
     let users = {};
     try { users = JSON.parse(localStorage.getItem('finsim_users') || '{}'); } catch {}
@@ -492,7 +486,7 @@ const Landing = ({ onLogin }) => {
 
       {/* ===== Auth modal ===== */}
       <div className={`fixed inset-0 z-[80] items-center justify-center p-4 bg-black/70 glass ${modalOpen ? 'flex' : 'hidden'}`} onClick={(e) => { if (e.target.classList.contains('fixed')) closeModal(); }}>
-        <div className="relative bg-slate-900/95 glass rounded-3xl max-w-md w-full p-8 shadow-2xl border border-white/10 animate-pop-in">
+        <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="auth-title" className="relative bg-slate-900/95 glass rounded-3xl max-w-md w-full p-8 shadow-2xl border border-white/10 animate-pop-in">
           <button onClick={closeModal} title="Close" aria-label="Close" className="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition">
             <Icon name="x" className="w-5 h-5" />
           </button>
@@ -500,7 +494,7 @@ const Landing = ({ onLogin }) => {
           <div className="flex items-center gap-3 mb-1">
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white text-xl font-black shadow-lg shadow-brand-500/40">₹</div>
             <div>
-              <div className="font-black text-lg leading-none">{mode === 'signup' ? 'Create your account' : 'Welcome back'}</div>
+              <div id="auth-title" className="font-black text-lg leading-none">{mode === 'signup' ? 'Create your account' : 'Welcome back'}</div>
               <div className="text-xs text-slate-400 mt-1">{mode === 'signup' ? 'Start with virtual capital in ₹' : 'Log in to continue your progress'}</div>
               <div className="text-[11px] text-amber-400/80 mt-0.5">Demo account: stored only in this browser</div>
             </div>
@@ -508,40 +502,43 @@ const Landing = ({ onLogin }) => {
 
           <form className="mt-6 space-y-4" noValidate onSubmit={handleSubmit}>
             <div className={mode === 'signup' ? 'block' : 'hidden'}>
-              <label className="block text-sm font-semibold text-slate-300 mb-1.5">Name</label>
+              <label htmlFor="auth-name" className="block text-sm font-semibold text-slate-300 mb-1.5">Name</label>
               <div className="relative">
                 <Icon name="user" className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
-                <input ref={nameRef} type="text" autoComplete="name" placeholder="Jane Investor"
+                <input ref={nameRef} id="auth-name" aria-invalid={fieldErrors.name ? 'true' : undefined} aria-describedby={fieldErrors.name ? 'auth-name-err' : undefined} type="text" autoComplete="name" placeholder="Jane Investor"
                   value={name} onChange={(e) => setName(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-100 placeholder-slate-500 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 transition" />
               </div>
+              {fieldErrors.name && <p id="auth-name-err" role="alert" className="mt-1.5 text-xs text-red-400">{fieldErrors.name}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-1.5">Email</label>
+              <label htmlFor="auth-email" className="block text-sm font-semibold text-slate-300 mb-1.5">Email</label>
               <div className="relative">
                 <Icon name="mail" className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
-                <input ref={emailRef} type="email" autoComplete="email" placeholder="you@example.com"
+                <input ref={emailRef} id="auth-email" aria-invalid={fieldErrors.email ? 'true' : undefined} aria-describedby={fieldErrors.email ? 'auth-email-err' : undefined} type="email" autoComplete="email" placeholder="you@example.com"
                   value={email} onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-100 placeholder-slate-500 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 transition" />
               </div>
+              {fieldErrors.email && <p id="auth-email-err" role="alert" className="mt-1.5 text-xs text-red-400">{fieldErrors.email}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-300 mb-1.5">Password</label>
+              <label htmlFor="auth-password" className="block text-sm font-semibold text-slate-300 mb-1.5">Password</label>
               <div className="relative">
                 <Icon name="lock" className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
-                <input type={showPassword ? 'text' : 'password'} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder="••••••••"
+                <input id="auth-password" aria-invalid={fieldErrors.password ? 'true' : undefined} aria-describedby={fieldErrors.password ? 'auth-password-err' : undefined} type={showPassword ? 'text' : 'password'} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} placeholder="••••••••"
                   value={password} onChange={(e) => setPassword(e.target.value)}
                   className="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-100 placeholder-slate-500 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30 transition" />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} title="Show password" aria-label="Show password"
+                <button type="button" onClick={() => setShowPassword(!showPassword)} title={showPassword ? 'Hide password' : 'Show password'} aria-label={showPassword ? 'Hide password' : 'Show password'}
                   className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-slate-300 transition">
                   <Icon name={showPassword ? 'eye-off' : 'eye'} className="w-4 h-4" />
                 </button>
               </div>
+              {fieldErrors.password && <p id="auth-password-err" role="alert" className="mt-1.5 text-xs text-red-400">{fieldErrors.password}</p>}
             </div>
 
-            {error && <p className="text-sm text-red-400 flex items-center gap-1.5"><Icon name="alert-circle" className="w-4 h-4" /> {error}</p>}
+            {error && <p role="alert" className="text-sm text-red-400 flex items-center gap-1.5"><Icon name="alert-circle" className="w-4 h-4" /> {error}</p>}
 
             <button type="submit"
               className="w-full py-3.5 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 text-white font-bold shadow-lg shadow-brand-500/30 hover:brightness-110 transition flex items-center justify-center gap-2">

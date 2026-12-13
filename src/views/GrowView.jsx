@@ -101,19 +101,19 @@ const GrowView = () => {
         <div className="space-y-5">
           <div>
             <div className="flex justify-between mb-1 text-sm font-semibold"><span>Starting amount</span><span>{formatCurrency(s.principal, curCode, rates)}</span></div>
-            <input type="range" min="0" max="50000" step="500" value={s.principal} onChange={(e) => handleGrowChange(scenarioKey, 'principal', e.target.value)} className="w-full" />
+            <input type="range" aria-label={`${scenarioKey.toUpperCase()} starting amount`} min="0" max="50000" step="500" value={s.principal} onChange={(e) => handleGrowChange(scenarioKey, 'principal', e.target.value)} className="w-full" />
           </div>
           <div>
             <div className="flex justify-between mb-1 text-sm font-semibold"><span>Monthly contribution</span><span>{formatCurrency(s.monthly, curCode, rates)}</span></div>
-            <input type="range" min="0" max="3000" step="50" value={s.monthly} onChange={(e) => handleGrowChange(scenarioKey, 'monthly', e.target.value)} className="w-full" />
+            <input type="range" aria-label={`${scenarioKey.toUpperCase()} monthly contribution`} min="0" max="3000" step="50" value={s.monthly} onChange={(e) => handleGrowChange(scenarioKey, 'monthly', e.target.value)} className="w-full" />
           </div>
           <div>
             <div className="flex justify-between mb-1 text-sm font-semibold"><span>Annual return</span><span>{s.rate.toFixed(1)}%</span></div>
-            <input type="range" min="0" max="15" step="0.5" value={s.rate} onChange={(e) => handleGrowChange(scenarioKey, 'rate', e.target.value)} className="w-full" />
+            <input type="range" aria-label={`${scenarioKey.toUpperCase()} annual return`} min="0" max="15" step="0.5" value={s.rate} onChange={(e) => handleGrowChange(scenarioKey, 'rate', e.target.value)} className="w-full" />
           </div>
           <div>
             <div className="flex justify-between mb-1 text-sm font-semibold"><span>Time horizon</span><span>{s.years} yr</span></div>
-            <input type="range" min="1" max="40" step="1" value={s.years} onChange={(e) => handleGrowChange(scenarioKey, 'years', e.target.value)} className="w-full" />
+            <input type="range" aria-label={`${scenarioKey.toUpperCase()} years`} min="1" max="40" step="1" value={s.years} onChange={(e) => handleGrowChange(scenarioKey, 'years', e.target.value)} className="w-full" />
           </div>
         </div>
       </div>
@@ -182,19 +182,19 @@ const GrowView = () => {
               <div className="space-y-5">
                 <div>
                   <div className="flex justify-between mb-1 text-sm font-semibold"><span>Goal amount</span><span>{formatCurrency(g.target, curCode, rates)}</span></div>
-                  <input type="range" min="1000" max="500000" step="1000" value={g.target} onChange={(e) => handleGoalChange('target', e.target.value)} className="w-full" />
+                  <input type="range" aria-label="Goal target" min="1000" max="500000" step="1000" value={g.target} onChange={(e) => handleGoalChange('target', e.target.value)} className="w-full" />
                 </div>
                 <div>
                   <div className="flex justify-between mb-1 text-sm font-semibold"><span>Already saved</span><span>{formatCurrency(g.current, curCode, rates)}</span></div>
-                  <input type="range" min="0" max="200000" step="500" value={g.current} onChange={(e) => handleGoalChange('current', e.target.value)} className="w-full" />
+                  <input type="range" aria-label="Goal current savings" min="0" max="200000" step="500" value={g.current} onChange={(e) => handleGoalChange('current', e.target.value)} className="w-full" />
                 </div>
                 <div>
                   <div className="flex justify-between mb-1 text-sm font-semibold"><span>Years to reach it</span><span>{g.years} yr</span></div>
-                  <input type="range" min="1" max="40" step="1" value={g.years} onChange={(e) => handleGoalChange('years', e.target.value)} className="w-full" />
+                  <input type="range" aria-label="Goal years" min="1" max="40" step="1" value={g.years} onChange={(e) => handleGoalChange('years', e.target.value)} className="w-full" />
                 </div>
                 <div>
                   <div className="flex justify-between mb-1 text-sm font-semibold"><span>Annual return</span><span>{g.rate.toFixed(1)}%</span></div>
-                  <input type="range" min="0" max="15" step="0.5" value={g.rate} onChange={(e) => handleGoalChange('rate', e.target.value)} className="w-full" />
+                  <input type="range" aria-label="Goal annual return" min="0" max="15" step="0.5" value={g.rate} onChange={(e) => handleGoalChange('rate', e.target.value)} className="w-full" />
                 </div>
               </div>
               <div className="rounded-2xl p-5 bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-900 flex flex-col justify-center">

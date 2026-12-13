@@ -63,7 +63,7 @@ const TaxView = () => {
               <h3 className="font-bold text-lg">Annual Gross Income</h3>
               <span className="text-2xl font-extrabold text-brand-500">{formatINR(gross)}</span>
             </div>
-            <input type="range" min="0" max="5000000" step="10000" value={gross} onChange={(e) => handleIncomeChange(e.target.value)} className="w-full mt-3" />
+            <input type="range" aria-label="Annual income" min="0" max="5000000" step="10000" value={gross} onChange={(e) => handleIncomeChange(e.target.value)} className="w-full mt-3" />
             <div className="flex justify-between text-xs text-slate-400 mt-2">
               <span>{formatINRLakh(0)}</span><span>{formatINRLakh(2500000)}</span><span>{formatINRLakh(5000000)}</span>
             </div>
