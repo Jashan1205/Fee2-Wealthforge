@@ -40,7 +40,7 @@ Manual smoke test in the browser (about 2 minutes):
 | 7 | API hook with loading, error, retry | 67–72 | 05 | [x] |
 | 8 | Testing | 73–78 | 06 | [x] |
 | 9 | Performance | 73–84 | 06 | [x] |
-| 10 | Deployment, env vars, README (local parts done; push and Vercel deploy pending) | 79–84 | 06 | [ ] |
+| 10 | Deployment, env vars, README (local parts done; push and Netlify deploy pending) | 79–84 | 06 | [ ] |
 | 11 | Final audit and viva prep | 85–90 | 01–06 | [x] |
 
 ---
@@ -120,7 +120,7 @@ Manual smoke test in the browser (about 2 minutes):
 4. Add a `ProtectedRoute` that redirects to `/` when there is no `finsim_auth` user. Redirect `/` to `/app/dashboard` when logged in.
 5. `Sidebar.jsx`: replace `onViewChange` with `<NavLink>`, which gives an active style for free. Remove `currentView` state from `MainApp`.
 6. Optional dynamic route (satisfies "route params"): `/app/invest/:assetKey` showing one asset's detail.
-7. Add `vercel.json` with a rewrite of `/(.*)` to `/index.html`, so deep links work on deploy.
+7. Add `netlify.toml` with a redirect of `/*` to `/index.html`, so deep links work on deploy.
 
 **Extra recheck**
 - Typing `/app/budget` in the address bar opens Budget. The browser back and forward buttons work.
@@ -269,18 +269,18 @@ Manual smoke test in the browser (about 2 minutes):
 
 ## Step 10 – Deployment, env vars, README
 
-**Goal:** a production build live on Vercel.
+**Goal:** a production build live on Netlify.
 
 **Tasks**
 1. Check `.gitignore` covers `node_modules`, `dist`, `.env*` except `.env.example`.
 2. Rewrite `README.md`: what the app does, screenshots, features mapped to handout topics, setup (`npm i`, `npm run dev`, `npm test`, `npm run build`), env vars, live link.
 3. Push to GitHub (the final evaluation needs a Git submission).
-4. Import the repo in Vercel, set `VITE_RATES_URL` if you use it, deploy.
-5. Confirm `vercel.json` (SPA rewrite from step 3) is in the repo.
+4. Import the repo in Netlify, set `VITE_RATES_URL` if you use it, deploy.
+5. Confirm `netlify.toml` (SPA rewrite from step 3) is in the repo.
 
 **Extra recheck**
 - Open the live URL in a private window: landing, guest login, all views.
-- Deep link and refresh on `/app/budget` on the live site (no 404 from Vercel).
+- Deep link and refresh on `/app/budget` on the live site (no 404 from Netlify).
 - Live site console has no errors. Run Lighthouse on the live URL.
 - A fresh clone works: `git clone`, `npm i`, `npm run build`, `npm test`.
 
@@ -317,7 +317,7 @@ Manual smoke test in the browser (about 2 minutes):
 | REST API, loading, retry, error, debounce, pagination, CRUD | Steps 6, 7 | [x] |
 | Testing (unit, integration, UI) | Step 8 | [x] |
 | Memoization, lazy loading, code splitting | Step 9 | [x] |
-| Build, env vars, Vercel deployment | Step 10 | [x] |
+| Build, env vars, Netlify deployment | Step 10 | [x] |
 | Git/GitHub | One commit per step | [x] |
 
 **Final recheck:** run the Standard recheck, `npm test`, and the live site one more time.

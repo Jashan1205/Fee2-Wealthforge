@@ -31,7 +31,7 @@ compounding, debt payoff, budgeting and income tax with virtual money. Everythin
 | REST API with loading, error, retry | `useExchangeRates` (3 attempts, cached 1 h, offline fallback) |
 | Testing | Vitest + React Testing Library (`npm test`) |
 | Memoization, lazy loading, code splitting | `React.memo`, `useMemo`, `lazy()` for every route |
-| Build, env vars, deployment | Vite, `.env.example`, `vercel.json` |
+| Build, env vars, deployment | Vite, `.env.example`, `netlify.toml` |
 
 ## Getting started
 
@@ -66,12 +66,12 @@ src/
   utils.js, state.js   finance maths, default state
 ```
 
-## Deploying to Vercel
+## Deploying to Netlify
 
-1. Push the repo to GitHub and import it at vercel.com (framework: Vite).
-2. Build command `npm run build`, output directory `dist` (auto-detected).
-3. Add `VITE_RATES_URL` only if you want a different API.
-4. `vercel.json` rewrites every path to `index.html` so deep links like `/app/budget` work after a refresh.
+1. Push the repo to GitHub, then in Netlify choose **Add new site → Import an existing project** and pick the repo.
+2. Build command `npm run build`, publish directory `dist` (both are set in `netlify.toml`).
+3. Add `VITE_RATES_URL` under Site settings → Environment variables only if you want a different API.
+4. `netlify.toml` redirects every path to `index.html`, so deep links like `/app/budget` work after a refresh.
 
 ## Notes and limits
 
