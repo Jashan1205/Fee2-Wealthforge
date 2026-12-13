@@ -6,100 +6,19 @@ import ErrorBoundary from './components/ErrorBoundary';
 import TourModal from './components/TourModal';
 import Toast from './components/Toast';
 import ConfirmModal from './components/ConfirmModal';
-import { ASSETS, INCOME_FIELDS, EXPENSE_FIELDS, DEDUCTIONS } from './utils';
-
-function defaultState() {
-  const alloc = {}; ASSETS.forEach(a => alloc[a.key] = 0);
-  const income = {}; INCOME_FIELDS.forEach(f => income[f.key] = f.default);
-  const expenses = {}; EXPENSE_FIELDS.forEach(f => expenses[f.key] = f.default);
-  const ded = {}; DEDUCTIONS.forEach(d => ded[d.key] = !!d.checked);
-  return {
-    theme: 'dark',
-    currency: 'INR',
-    invest: {
-      startBudget: 10000,
-      month: 0,
-      alloc,
-      values: null,
-      history: [{ month: 0, total: 10000, byAsset: null }],
-      started: false,
-    },
-    budget: { income, expenses },
-    tax: { income: 1200000, deductions: ded },
-    grow: {
-      a: { principal: 1000, monthly: 300, rate: 7, years: 20 },
-      b: { principal: 1000, monthly: 500, rate: 7, years: 20 },
-      compare: false,
-    },
-    goal: { target: 50000, years: 5, current: 2000, rate: 6 },
-    debt: { balance: 15000, apr: 19, payment: 400, extra: 100 },
-    introDismissed: false,
-    tourSeen: false,
-  };
-}
+import { useApp } from './context/appContext';
 
 const MainApp = ({ user, onLogout }) => {
+  const { appState, updateState, reset } = useApp();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
-  const [appState, setAppState] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('finsim_state'));
-      if (saved && saved.invest) {
-        const d = defaultState();
-        const merged = { ...d, ...saved };
-        merged.invest = { ...d.invest, ...saved.invest };
-        merged.budget = { ...d.budget, ...saved.budget };
-        merged.tax = { ...d.tax, ...saved.tax };
-        merged.grow = { ...d.grow, ...saved.grow };
-        merged.grow.a = { ...d.grow.a, ...(saved.grow?.a || {}) };
-        merged.grow.b = { ...d.grow.b, ...(saved.grow?.b || {}) };
-        merged.goal = { ...d.goal, ...saved.goal };
-        merged.debt = { ...d.debt, ...saved.debt };
-        return merged;
-      }
-    } catch (e) {}
-    return defaultState();
-  });
 
-  // Rates logic
-  const [rates, setRates] = useState({ USD: 1 });
+  const { pathname } = useLocation();
+  useEffect(() => { setSidebarOpen(false); }, [pathname]);
 
   useEffect(() => {
-    const fetchRates = async () => {
-      try {
-        const cache = JSON.parse(localStorage.getItem('finsim_rates'));
-        if (cache && cache.rates && (Date.now() - cache.ts) < 3600000) {
-          setRates(cache.rates);
-          return;
-        }
-        const res = await fetch('https://open.er-api.com/v6/latest/USD');
-        const data = await res.json();
-        if (data && data.rates && data.rates.EUR) {
-          setRates(data.rates);
-          localStorage.setItem('finsim_rates', JSON.stringify({ rates: data.rates, ts: Date.now() }));
-        }
-      } catch (e) {
-        // use default USD = 1
-      }
-    };
-    fetchRates();
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('finsim_state', JSON.stringify(appState));
-    if (appState.theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [appState]);
-
-
-  useEffect(() => {
-    if (!appState.tourSeen) {
-      setTourOpen(true);
-    }
+    if (!appState.tourSeen) setTourOpen(true);
   }, [appState.tourSeen]);
 
   const closeTour = () => {
@@ -107,24 +26,10 @@ const MainApp = ({ user, onLogout }) => {
     updateState({ tourSeen: true });
   };
 
-  const updateState = (updater) => {
-    setAppState(prev => {
-      const next = typeof updater === 'function' ? updater(prev) : updater;
-      return { ...prev, ...next };
-    });
-  };
-
-  const handleReset = () => {
-    setConfirmResetOpen(true);
-  };
-
   const confirmReset = () => {
-    setAppState(defaultState());
+    reset();
     setConfirmResetOpen(false);
   };
-
-  const { pathname } = useLocation();
-  useEffect(() => { setSidebarOpen(false); }, [pathname]);
 
   return (
     <div className="flex min-h-screen relative">
@@ -139,7 +44,7 @@ const MainApp = ({ user, onLogout }) => {
         currency={appState.currency}
         onThemeToggle={() => updateState(s => ({ theme: s.theme === 'dark' ? 'light' : 'dark' }))}
         onCurrencyChange={(c) => updateState({ currency: c })}
-        onReset={handleReset}
+        onReset={() => setConfirmResetOpen(true)}
         isOpen={sidebarOpen}
       />
 
@@ -153,7 +58,7 @@ const MainApp = ({ user, onLogout }) => {
       <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-6 lg:py-10 max-w-[1600px] mx-auto w-full pt-20 lg:pt-10">
         <ErrorBoundary>
           <Suspense fallback={<div className="flex items-center justify-center h-64"><div className="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div>}>
-            <Outlet context={{ appState, rates, updateState, onOpenTour: () => setTourOpen(true) }} />
+            <Outlet context={{ onOpenTour: () => setTourOpen(true) }} />
           </Suspense>
         </ErrorBoundary>
       </main>

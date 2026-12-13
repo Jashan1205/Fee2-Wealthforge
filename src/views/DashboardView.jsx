@@ -1,10 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useApp } from '../context/appContext';
+import { useNavigate, useOutletContext } from 'react-router-dom';
 import Chart from '../lib/chart';
 import Icon from '../components/Icon';
 import { formatCurrency, formatCurrencyK, computeHealthScore, computeTax } from '../utils';
 
-const DashboardView = ({ appState, rates, updateState, onOpenTour }) => {
+const DashboardView = () => {
+  const { appState, rates, updateState } = useApp();
+  const { onOpenTour } = useOutletContext();
   const navigate = useNavigate();
   const [introDismissed, setIntroDismissed] = useState(appState.introDismissed);
   const healthGaugeRef = useRef(null);

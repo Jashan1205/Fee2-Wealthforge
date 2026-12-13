@@ -1,10 +1,12 @@
 import React from 'react';
+import { useApp } from '../context/appContext';
 import Icon from '../components/Icon';
 import Rich from '../components/Rich';
 import BaseChart from '../components/BaseChart';
 import { INCOME_FIELDS, EXPENSE_FIELDS, budgetTotals, formatCurrency, formatCurrencyK, clamp } from '../utils';
 
-const BudgetView = ({ appState, rates, updateState }) => {
+const BudgetView = () => {
+  const { appState, rates, updateState } = useApp();
   
   const curCode = appState.currency;
   const t = budgetTotals(appState.budget);

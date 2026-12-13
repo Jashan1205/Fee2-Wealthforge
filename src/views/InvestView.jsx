@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useApp } from '../context/appContext';
 import Icon from '../components/Icon';
 import { Link } from 'react-router-dom';
 import Rich from '../components/Rich';
@@ -18,7 +19,8 @@ const MACRO_EVENTS = [
 
 function randNorm() { return ((Math.random() + Math.random() + Math.random() + Math.random()) / 2 - 1); }
 
-const InvestView = ({ appState, rates, updateState }) => {
+const InvestView = () => {
+  const { appState, rates, updateState } = useApp();
   const inv = appState.invest;
   const curCode = appState.currency;
   const [news, setNews] = useState([]);

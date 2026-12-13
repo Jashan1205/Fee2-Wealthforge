@@ -1,4 +1,5 @@
 import React from 'react';
+import { useApp } from '../context/appContext';
 import Icon from '../components/Icon';
 import Rich from '../components/Rich';
 import BaseChart from '../components/BaseChart';
@@ -6,7 +7,8 @@ import { DEDUCTIONS, computeTax, formatINR, formatINRLakh } from '../utils';
 
 const bracketColors = ['#4ade80', '#22c55e', '#16a34a', '#a3e635', '#eab308', '#f97316', '#ef4444'];
 
-const TaxView = ({ appState, updateState }) => {
+const TaxView = () => {
+  const { appState, updateState } = useApp();
   
   const gross = appState.tax.income;
   const r = computeTax(appState.tax);

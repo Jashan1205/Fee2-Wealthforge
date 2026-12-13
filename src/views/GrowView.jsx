@@ -1,4 +1,5 @@
 import React from 'react';
+import { useApp } from '../context/appContext';
 import Icon from '../components/Icon';
 import Rich from '../components/Rich';
 import BaseChart from '../components/BaseChart';
@@ -17,7 +18,8 @@ function projectGrowth(s) {
   return { final: bal, contributed, interest: Math.max(0, bal - contributed), series };
 }
 
-const GrowView = ({ appState, rates, updateState }) => {
+const GrowView = () => {
+  const { appState, rates, updateState } = useApp();
   const curCode = appState.currency;
 
   const handleGrowChange = (scenario, key, val) => {

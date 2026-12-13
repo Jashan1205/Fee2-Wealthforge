@@ -1,9 +1,11 @@
 import React from 'react';
+import { useApp } from '../context/appContext';
 import { Link, useParams } from 'react-router-dom';
 import { ASSETS, formatCurrency } from '../utils';
 import NotFound from './NotFound';
 
-const AssetDetailView = ({ appState, rates }) => {
+const AssetDetailView = () => {
+  const { appState, rates } = useApp();
   const { assetKey } = useParams();
   const asset = ASSETS.find(a => a.key === assetKey);
   if (!asset) return <NotFound />;

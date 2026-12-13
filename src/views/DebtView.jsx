@@ -1,4 +1,5 @@
 import React from 'react';
+import { useApp } from '../context/appContext';
 import Icon from '../components/Icon';
 import Rich from '../components/Rich';
 import BaseChart from '../components/BaseChart';
@@ -19,7 +20,8 @@ function projectDebt(balance, apr, payment) {
   return { feasible: true, months: month, interest, total: balance + interest, series };
 }
 
-const DebtView = ({ appState, rates, updateState }) => {
+const DebtView = () => {
+  const { appState, rates, updateState } = useApp();
   const curCode = appState.currency;
 
   const handleDebtChange = (key, val) => {
