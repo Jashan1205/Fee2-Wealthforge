@@ -473,7 +473,7 @@ const Landing = ({ onLogin }) => {
         </section>
 
         <footer className="border-t border-white/10 mt-8">
-          <div className="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+          <div className="max-w-6xl mx-auto px-5 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white text-xs font-black">₹</div>
               <span className="font-semibold text-slate-300">WealthForge</span>

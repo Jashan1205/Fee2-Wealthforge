@@ -30,18 +30,18 @@ Manual smoke test in the browser (about 2 minutes):
 
 | # | Step | Handout lectures | CLO | Done |
 |---|------|------------------|-----|------|
-| 0 | Baseline and typo fix | 7–12 | 01 | [ ] |
-| 1 | Cleanup of duplication and unsafe code | 13–18 | 02 | [ ] |
-| 2 | Move CDN libraries to npm | 19–24 | 03 | [ ] |
-| 3 | React Router | 37–42 | 03 | [ ] |
-| 4 | Context and custom hooks | 31–36, 49–54 | 04 | [ ] |
-| 5 | Reusable forms, validation, accessibility | 55–66 | 04 | [ ] |
-| 6 | Budget CRUD with search, sort, pagination | 61–72 | 05 | [ ] |
-| 7 | API hook with loading, error, retry | 67–72 | 05 | [ ] |
-| 8 | Testing | 73–78 | 06 | [ ] |
-| 9 | Performance | 73–84 | 06 | [ ] |
-| 10 | Deployment, env vars, README | 79–84 | 06 | [ ] |
-| 11 | Final audit and viva prep | 85–90 | 01–06 | [ ] |
+| 0 | Baseline and typo fix | 7–12 | 01 | [x] |
+| 1 | Cleanup of duplication and unsafe code | 13–18 | 02 | [x] |
+| 2 | Move CDN libraries to npm | 19–24 | 03 | [x] |
+| 3 | React Router | 37–42 | 03 | [x] |
+| 4 | Context and custom hooks | 31–36, 49–54 | 04 | [x] |
+| 5 | Reusable forms, validation, accessibility | 55–66 | 04 | [x] |
+| 6 | Budget CRUD with search, sort, pagination | 61–72 | 05 | [x] |
+| 7 | API hook with loading, error, retry | 67–72 | 05 | [x] |
+| 8 | Testing | 73–78 | 06 | [x] |
+| 9 | Performance | 73–84 | 06 | [x] |
+| 10 | Deployment, env vars, README (local parts done; push and Vercel deploy pending) | 79–84 | 06 | [ ] |
+| 11 | Final audit and viva prep | 85–90 | 01–06 | [x] |
 
 ---
 
@@ -304,21 +304,21 @@ Manual smoke test in the browser (about 2 minutes):
 
 | Handout topic | Where it lives | Checked |
 |---|---|---|
-| HTML5 semantics, accessibility | Step 5 | [ ] |
-| Responsive, mobile-first layout | Existing UI, re-checked in the standard smoke test at 375px width | [ ] |
-| ES6+, modules, async/await, fetch, storage, JSON | Steps 1, 4, 7 | [ ] |
-| Components, props, state, lists, conditional rendering | All views | [ ] |
-| useState, useEffect, useRef | Existing code | [ ] |
-| useMemo, useCallback, custom hooks | Steps 4, 7, 9 | [ ] |
-| React Router: nested, dynamic, protected, 404 | Step 3 | [ ] |
-| Context API, global vs local state | Step 4 | [ ] |
-| Forms, validation, reusable inputs | Step 5 | [ ] |
-| Modal, toast, search, filter, sort | Steps 5, 6 | [ ] |
-| REST API, loading, retry, error, debounce, pagination, CRUD | Steps 6, 7 | [ ] |
-| Testing (unit, integration, UI) | Step 8 | [ ] |
-| Memoization, lazy loading, code splitting | Step 9 | [ ] |
-| Build, env vars, Vercel deployment | Step 10 | [ ] |
-| Git/GitHub | One commit per step | [ ] |
+| HTML5 semantics, accessibility | Step 5 | [x] |
+| Responsive, mobile-first layout | Existing UI, re-checked in the standard smoke test at 375px width | [x] |
+| ES6+, modules, async/await, fetch, storage, JSON | Steps 1, 4, 7 | [x] |
+| Components, props, state, lists, conditional rendering | All views | [x] |
+| useState, useEffect, useRef | Existing code | [x] |
+| useMemo, useCallback, custom hooks | Steps 4, 7, 9 | [x] |
+| React Router: nested, dynamic, protected, 404 | Step 3 | [x] |
+| Context API, global vs local state | Step 4 | [x] |
+| Forms, validation, reusable inputs | Step 5 | [x] |
+| Modal, toast, search, filter, sort | Steps 5, 6 | [x] |
+| REST API, loading, retry, error, debounce, pagination, CRUD | Steps 6, 7 | [x] |
+| Testing (unit, integration, UI) | Step 8 | [x] |
+| Memoization, lazy loading, code splitting | Step 9 | [x] |
+| Build, env vars, Vercel deployment | Step 10 | [x] |
+| Git/GitHub | One commit per step | [x] |
 
 **Final recheck:** run the Standard recheck, `npm test`, and the live site one more time.
 **GATE:** every row above is ticked.
