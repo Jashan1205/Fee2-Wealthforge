@@ -5,6 +5,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import TourModal from './components/TourModal';
 import Toast from './components/Toast';
 import ConfirmModal from './components/ConfirmModal';
+import { ASSETS, INCOME_FIELDS, EXPENSE_FIELDS, DEDUCTIONS } from './utils';
 
 const DashboardView = lazy(() => import('./views/DashboardView'));
 const InvestView = lazy(() => import('./views/InvestView'));
@@ -12,31 +13,6 @@ const BudgetView = lazy(() => import('./views/BudgetView'));
 const TaxView = lazy(() => import('./views/TaxView'));
 const GrowView = lazy(() => import('./views/GrowView'));
 const DebtView = lazy(() => import('./views/DebtView'));
-
-const ASSETS = [
-  { key: 'savings', name: 'High-Yield Savings', risk: 'Low', color: '#3b82f6', meanMonthly: 0.0035, vol: 0.002 },
-  { key: 'etf', name: 'Mutual Funds / ETFs', risk: 'Moderate', color: '#eab308', meanMonthly: 0.008, vol: 0.035 },
-  { key: 'stocks', name: 'Blue-Chip Stocks', risk: 'High', color: '#f97316', meanMonthly: 0.011, vol: 0.07 },
-  { key: 'crypto', name: 'Volatile Crypto', risk: 'Extreme', color: '#a855f7', meanMonthly: 0.02, vol: 0.22 },
-];
-const INCOME_FIELDS = [
-  { key: 'salary', label: 'Monthly Salary', default: 4500 },
-  { key: 'sideHustle', label: 'Side Hustle', default: 600 },
-];
-const EXPENSE_FIELDS = [
-  { key: 'rent', label: 'Rent / Mortgage', type: 'needs', default: 1500 },
-  { key: 'groceries', label: 'Groceries', type: 'needs', default: 500 },
-  { key: 'insurance', label: 'Insurance', type: 'needs', default: 250 },
-  { key: 'utilities', label: 'Utilities', type: 'needs', default: 200 },
-  { key: 'entertainment', label: 'Entertainment', type: 'wants', default: 400 },
-  { key: 'dining', label: 'Dining Out', type: 'wants', default: 300 },
-];
-const DEDUCTIONS = [
-  { key: 'std', label: 'Standard Deduction', amount: 50000, fixed: true, checked: true },
-  { key: '80c', label: '80C (PPF/ELSS/EPF)', amount: 150000 },
-  { key: '80d', label: '80D Health Premium', amount: 25000 },
-  { key: 'nps', label: '80CCD(1B) NPS', amount: 50000 },
-];
 
 function defaultState() {
   const alloc = {}; ASSETS.forEach(a => alloc[a.key] = 0);

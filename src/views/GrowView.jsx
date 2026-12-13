@@ -1,4 +1,5 @@
 import React from 'react';
+import Rich from '../components/Rich';
 import BaseChart from '../components/BaseChart';
 import { formatCurrency, formatCurrencyK } from '../utils';
 
@@ -127,7 +128,7 @@ const GrowView = ({ appState, rates, updateState }) => {
         <div className="p-2.5 bg-white/20 rounded-xl shrink-0"><i data-lucide={insightIcon} className="w-6 h-6"></i></div>
         <div>
           <h3 className="font-bold text-lg mb-1">Insights &amp; Strategy</h3>
-          <p className="text-white/90 leading-relaxed text-sm sm:text-base" dangerouslySetInnerHTML={{ __html: insightText }}></p>
+          <p className="text-white/90 leading-relaxed text-sm sm:text-base"><Rich text={insightText} /></p>
         </div>
       </div>
 
@@ -199,7 +200,7 @@ const GrowView = ({ appState, rates, updateState }) => {
                 <div className="text-sm text-slate-500 dark:text-slate-400 mt-2">
                   {remaining <= 0 
                     ? `Your current savings alone grow past this goal — you're on track. 🎉`
-                    : <span dangerouslySetInnerHTML={{ __html: `Your existing <b>${formatCurrency(g.current, curCode, rates)}</b> grows to <b>${formatCurrency(fvCurrent, curCode, rates)}</b> on its own; the monthly amount covers the rest to hit <b>${formatCurrency(g.target, curCode, rates)}</b>.` }}></span>
+                    : <Rich text={`Your existing <b>${formatCurrency(g.current, curCode, rates)}</b> grows to <b>${formatCurrency(fvCurrent, curCode, rates)}</b> on its own; the monthly amount covers the rest to hit <b>${formatCurrency(g.target, curCode, rates)}</b>.`} />
                   }
                 </div>
               </div>

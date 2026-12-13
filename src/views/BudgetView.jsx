@@ -1,4 +1,5 @@
 import React from 'react';
+import Rich from '../components/Rich';
 import BaseChart from '../components/BaseChart';
 import { INCOME_FIELDS, EXPENSE_FIELDS, budgetTotals, formatCurrency, formatCurrencyK, clamp } from '../utils';
 
@@ -83,7 +84,7 @@ const BudgetView = ({ appState, rates, updateState }) => {
         <div className="p-2.5 bg-white/20 rounded-xl shrink-0"><i data-lucide={insightIcon} className="w-6 h-6"></i></div>
         <div>
           <h3 className="font-bold text-lg mb-1">Insights &amp; Strategy</h3>
-          <p className="text-white/90 leading-relaxed text-sm sm:text-base" dangerouslySetInnerHTML={{ __html: insightText }}></p>
+          <p className="text-white/90 leading-relaxed text-sm sm:text-base"><Rich text={insightText} /></p>
         </div>
       </div>
 

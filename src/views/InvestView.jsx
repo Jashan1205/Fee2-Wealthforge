@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import Rich from '../components/Rich';
 import BaseChart from '../components/BaseChart';
 import { toast } from '../components/Toast';
 import ConfirmModal from '../components/ConfirmModal';
@@ -198,7 +199,7 @@ const InvestView = ({ appState, rates, updateState }) => {
         <div className="p-2.5 bg-white/20 rounded-xl shrink-0"><i data-lucide={insightIcon} className="w-6 h-6"></i></div>
         <div>
           <h3 className="font-bold text-lg mb-1">Insights &amp; Strategy</h3>
-          <p className="text-white/90 leading-relaxed text-sm sm:text-base" dangerouslySetInnerHTML={{ __html: insightText }}></p>
+          <p className="text-white/90 leading-relaxed text-sm sm:text-base"><Rich text={insightText} /></p>
         </div>
       </div>
 
@@ -303,7 +304,7 @@ const InvestView = ({ appState, rates, updateState }) => {
             <div key={idx} className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60">
               <span className="font-medium">
                 Month {item.month}
-                {item.ev && <span dangerouslySetInnerHTML={{ __html: ` &middot; <span class="font-bold">${item.ev.title}</span>` }}></span>}
+                {item.ev && <span> &middot; <span className="font-bold">{item.ev.title}</span></span>}
               </span>
               <span className={`font-bold ${item.ret >= 0 ? 'text-emerald-500' : 'text-red-500'}`}>
                 {formatCurrency(item.total, curCode, rates)} ({item.ret >= 0 ? '+' : ''}{item.ret.toFixed(1)}%)

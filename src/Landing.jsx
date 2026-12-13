@@ -505,6 +505,7 @@ const Landing = ({ onLogin }) => {
             <div>
               <div className="font-black text-lg leading-none">{mode === 'signup' ? 'Create your account' : 'Welcome back'}</div>
               <div className="text-xs text-slate-400 mt-1">{mode === 'signup' ? 'Start with virtual capital in ₹' : 'Log in to continue your progress'}</div>
+              <div className="text-[11px] text-amber-400/80 mt-0.5">Demo account: stored only in this browser</div>
             </div>
           </div>
 

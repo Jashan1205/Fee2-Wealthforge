@@ -1,17 +1,8 @@
 import React from 'react';
+import { CURRENCIES } from '../utils';
 
 const Sidebar = ({ currentView, onViewChange, user, onLogout, theme, currency, onThemeToggle, onCurrencyChange, onReset, isOpen }) => {
-  const CURRENCIES = [
-    { code: 'INR', symbol: '₹', name: 'Indian Rupee' },
-    { code: 'USD', symbol: '$', name: 'US Dollar' },
-    { code: 'EUR', symbol: '€', name: 'Euro' },
-    { code: 'GBP', symbol: '£', name: 'British Pound' },
-    { code: 'JPY', symbol: '¥', name: 'Japanese Yen' },
-    { code: 'CAD', symbol: 'CA$', name: 'Canadian Dollar' },
-    { code: 'AUD', symbol: 'A$', name: 'Australian Dollar' },
-  ];
-
-  const NavButton = ({ view, icon, label, section }) => {
+  const NavButton = ({ view, icon, label }) => {
     const active = currentView === view;
     return (
       <button 
