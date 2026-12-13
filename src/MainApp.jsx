@@ -1,4 +1,5 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -6,13 +7,6 @@ import TourModal from './components/TourModal';
 import Toast from './components/Toast';
 import ConfirmModal from './components/ConfirmModal';
 import { ASSETS, INCOME_FIELDS, EXPENSE_FIELDS, DEDUCTIONS } from './utils';
-
-const DashboardView = lazy(() => import('./views/DashboardView'));
-const InvestView = lazy(() => import('./views/InvestView'));
-const BudgetView = lazy(() => import('./views/BudgetView'));
-const TaxView = lazy(() => import('./views/TaxView'));
-const GrowView = lazy(() => import('./views/GrowView'));
-const DebtView = lazy(() => import('./views/DebtView'));
 
 function defaultState() {
   const alloc = {}; ASSETS.forEach(a => alloc[a.key] = 0);
@@ -45,7 +39,6 @@ function defaultState() {
 }
 
 const MainApp = ({ user, onLogout }) => {
-  const [currentView, setCurrentView] = useState('dashboard');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
@@ -130,10 +123,8 @@ const MainApp = ({ user, onLogout }) => {
     setConfirmResetOpen(false);
   };
 
-  const handleViewChange = (view) => {
-    setCurrentView(view);
-    setSidebarOpen(false);
-  };
+  const { pathname } = useLocation();
+  useEffect(() => { setSidebarOpen(false); }, [pathname]);
 
   return (
     <div className="flex min-h-screen relative">
@@ -142,8 +133,6 @@ const MainApp = ({ user, onLogout }) => {
       />
       
       <Sidebar 
-        currentView={currentView}
-        onViewChange={handleViewChange}
         user={user}
         onLogout={onLogout}
         theme={appState.theme}
@@ -164,12 +153,7 @@ const MainApp = ({ user, onLogout }) => {
       <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-10 py-6 lg:py-10 max-w-[1600px] mx-auto w-full pt-20 lg:pt-10">
         <ErrorBoundary>
           <Suspense fallback={<div className="flex items-center justify-center h-64"><div className="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div></div>}>
-            {currentView === 'dashboard' && <DashboardView appState={appState} rates={rates} updateState={updateState} onViewChange={handleViewChange} onOpenTour={() => setTourOpen(true)} />}
-            {currentView === 'invest' && <InvestView appState={appState} rates={rates} updateState={updateState} />}
-            {currentView === 'budget' && <BudgetView appState={appState} rates={rates} updateState={updateState} />}
-            {currentView === 'tax' && <TaxView appState={appState} rates={rates} updateState={updateState} />}
-            {currentView === 'grow' && <GrowView appState={appState} rates={rates} updateState={updateState} />}
-            {currentView === 'debt' && <DebtView appState={appState} rates={rates} updateState={updateState} />}
+            <Outlet context={{ appState, rates, updateState, onOpenTour: () => setTourOpen(true) }} />
           </Suspense>
         </ErrorBoundary>
       </main>

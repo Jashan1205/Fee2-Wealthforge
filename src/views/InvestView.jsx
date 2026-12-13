@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Icon from '../components/Icon';
+import { Link } from 'react-router-dom';
 import Rich from '../components/Rich';
 import BaseChart from '../components/BaseChart';
 import { toast } from '../components/Toast';
@@ -234,7 +235,7 @@ const InvestView = ({ appState, rates, updateState }) => {
               <div key={a.key}>
                 <div className="flex items-center justify-between mb-2">
                   <span className="flex items-center gap-2 font-semibold text-sm">
-                    <span className="w-3 h-3 rounded-full" style={{ background: a.color }}></span> {a.name}
+                    <span className="w-3 h-3 rounded-full" style={{ background: a.color }}></span> <Link to={a.key} className="hover:underline" title="Asset details">{a.name}</Link>
                     <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400">{a.risk}</span>
                   </span>
                   <span className="font-bold text-sm">{inv.alloc[a.key] || 0}%</span>

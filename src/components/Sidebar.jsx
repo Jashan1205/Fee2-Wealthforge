@@ -1,20 +1,18 @@
 import React from 'react';
+import { NavLink } from 'react-router-dom';
 import Icon from './Icon';
 import { CURRENCIES } from '../utils';
 
-const Sidebar = ({ currentView, onViewChange, user, onLogout, theme, currency, onThemeToggle, onCurrencyChange, onReset, isOpen }) => {
-  const NavButton = ({ view, icon, label }) => {
-    const active = currentView === view;
-    return (
-      <button 
-        onClick={() => onViewChange(view)}
-        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition ${active ? 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
-      >
-        <Icon name={icon} className="w-5 h-5" /> {label}
-      </button>
-    );
-  };
+const NavItem = ({ view, icon, label }) => (
+  <NavLink
+    to={'/app/' + view}
+    className={({ isActive }) => `w-full flex items-center gap-3 px-4 py-3 rounded-xl font-semibold text-sm transition ${isActive ? 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+  >
+    <Icon name={icon} className="w-5 h-5" /> {label}
+  </NavLink>
+);
 
+const Sidebar = ({ user, onLogout, theme, currency, onThemeToggle, onCurrencyChange, onReset, isOpen }) => {
   return (
     <aside className={`fixed lg:sticky top-0 z-50 lg:z-10 h-screen w-72 shrink-0 ${isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'} transition-transform duration-300 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col`}>
       <div className="hidden lg:flex items-center gap-3 px-6 h-20 border-b border-slate-200 dark:border-slate-800">
@@ -26,16 +24,16 @@ const Sidebar = ({ currentView, onViewChange, user, onLogout, theme, currency, o
       </div>
 
       <nav className="flex-1 overflow-y-auto px-4 py-6 space-y-1.5">
-        <NavButton view="dashboard" icon="layout-dashboard" label="Dashboard" />
+        <NavItem view="dashboard" icon="layout-dashboard" label="Dashboard" />
 
         <div className="px-4 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-600">Simulate</div>
-        <NavButton view="invest" icon="trending-up" label="Investment Sim" />
-        <NavButton view="grow" icon="sprout" label="Growth Lab" />
-        <NavButton view="debt" icon="credit-card" label="Debt Payoff" />
+        <NavItem view="invest" icon="trending-up" label="Investment Sim" />
+        <NavItem view="grow" icon="sprout" label="Growth Lab" />
+        <NavItem view="debt" icon="credit-card" label="Debt Payoff" />
 
         <div className="px-4 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-600">Plan</div>
-        <NavButton view="budget" icon="wallet" label="Budget Planner" />
-        <NavButton view="tax" icon="receipt" label="Tax Calculator" />
+        <NavItem view="budget" icon="wallet" label="Budget Planner" />
+        <NavItem view="tax" icon="receipt" label="Tax Calculator" />
       </nav>
 
       <div className="px-4 py-5 border-t border-slate-200 dark:border-slate-800 space-y-3">
